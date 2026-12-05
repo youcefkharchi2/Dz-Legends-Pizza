@@ -45,7 +45,8 @@ const DATA_FILES = {
   orders: "data/orders.json",
   expenses: "data/expenses.json",
   employees: "data/employees.json",
-  settings: "data/settings.json"
+  settings: "data/settings.json",
+  employeePayments: "data/employeePayments.json"
 };
 
 function githubHeaders() {
@@ -162,7 +163,17 @@ async function readCentralState() {
   requireToken();
   const entries = Object.entries(DATA_FILES);
   const results = await Promise.all(entries.map(async ([key, filePath]) => {
-    const data = await githubGetFile(filePath);
+    let data;
+    try {
+      data = await githubGetFile(filePath);
+    } catch (error) {
+      const optional = new Set(["employeePayments"]);
+      if (optional.has(key) && /not found/i.test(String(error.message || ""))) {
+        data = [];
+      } else {
+        throw error;
+      }
+    }
     if (data === null || data === undefined) {
       throw new Error("Central data file is empty: " + filePath);
     }
@@ -196,6 +207,89 @@ function validateSection(key, value) {
   }
 }
 
+const crypto = require("crypto");
+const sessions = new Map();
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+
+function hashPasswordPBKDF2(password, saltBase64) {
+  const salt = Buffer.from(saltBase64, "base64");
+  const bits = crypto.pbkdf2Sync(String(password), salt, 120000, 32, "sha256");
+  return bits.toString("base64");
+}
+function safeEqual(a, b) {
+  const aa = Buffer.from(String(a || ""));
+  const bb = Buffer.from(String(b || ""));
+  if (aa.length !== bb.length) return false;
+  return crypto.timingSafeEqual(aa, bb);
+}
+function roleName(user) { return String(user?.role || "").trim().toLowerCase(); }
+function isSuperAdmin(user) { const r = roleName(user); return r === "super admin" || r === "super administrateur" || r === "superadmin" || r === "super-administrateur" || r === "administrator" || r === "administrateur" || r === "admin"; }
+function isAdmin(user) { const r = roleName(user); return isSuperAdmin(user) || r === "administrator" || r === "administrateur" || r === "admin"; }
+function userPermissions(user) { return Array.isArray(user?.permissions) ? user.permissions : []; }
+function userActions(user) { return user?.actions && typeof user.actions === "object" ? user.actions : {}; }
+function authToken(req) {
+  const header = String(req.headers.authorization || "");
+  if (header.toLowerCase().startsWith("bearer ")) return header.slice(7).trim();
+  return String(req.headers["x-session-token"] || "").trim();
+}
+function getSession(req) {
+  const token = authToken(req);
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session) return null;
+  if (session.expiresAt < Date.now()) { sessions.delete(token); return null; }
+  session.expiresAt = Date.now() + SESSION_TTL_MS;
+  return session;
+}
+function sanitizeUser(user) { if (!user) return null; const { passwordHash, passwordSalt, ...safe } = user; return safe; }
+async function loadUsers() {
+  if (stateCache && Array.isArray(stateCache.employees)) return stateCache.employees;
+  const state = await readCentralState();
+  return Array.isArray(state.employees) ? state.employees : [];
+}
+function canWriteSections(user, keys) {
+  if (!user || user.active === false) return "Authentication required";
+  if (isSuperAdmin(user)) return null;
+  for (const key of keys) {
+    if (key === "settings") { if (!isAdmin(user)) return "Only Super Admin can modify global settings"; }
+    else if (key === "employees") { if (!(userActions(user).edit || userActions(user).add || userActions(user).delete || isAdmin(user))) return "Missing employee management permission"; }
+    else if (key === "employeePayments") { if (!(isAdmin(user) || userActions(user).add || userActions(user).edit || userActions(user).delete || userActions(user).financial)) return "Missing employee payment permission"; }
+    else if (key === "products" || key === "categories") { if (!(userActions(user).add || userActions(user).edit || userActions(user).delete || isAdmin(user))) return "Missing catalog permission"; }
+    else if (key === "orders") { if (!(userActions(user).completeSales || userActions(user).cancelOrders || userActions(user).add || userActions(user).edit || isAdmin(user))) return "Missing order permission"; }
+    else if (key === "expenses") { if (!(userActions(user).add || userActions(user).edit || userActions(user).delete || userActions(user).financial || isAdmin(user))) return "Missing expense permission"; }
+    else { if (!isAdmin(user)) return "Missing permission"; }
+  }
+  return null;
+}
+function validateEmployeeWrite(currentUser, nextEmployees, prevEmployees) {
+  if (isSuperAdmin(currentUser)) return null;
+  const prev = Array.isArray(prevEmployees) ? prevEmployees : [];
+  const next = Array.isArray(nextEmployees) ? nextEmployees : [];
+  if (!isAdmin(currentUser)) return "Only administrators can modify employees";
+  for (const emp of next) { if (isSuperAdmin(emp)) return "Only Super Admin can assign Super Admin role"; }
+  for (const emp of prev) {
+    if (isSuperAdmin(emp)) {
+      const updated = next.find(x => x.id === emp.id);
+      if (!updated || JSON.stringify(updated) !== JSON.stringify(emp)) return "Only Super Admin can modify a Super Admin account";
+    }
+  }
+  return null;
+}
+function validateSettingsWrite(currentUser, nextSettings, prevSettings) {
+  if (isSuperAdmin(currentUser)) return null;
+  const prev = prevSettings && typeof prevSettings === "object" ? prevSettings : {};
+  const next = nextSettings && typeof nextSettings === "object" ? nextSettings : {};
+  const allowed = new Set(["name", "address", "phone", "theme", "deliveryFee"]);
+  for (const key of Object.keys(next)) {
+    if (allowed.has(key)) continue;
+    if (JSON.stringify(next[key]) !== JSON.stringify(prev[key])) return "Only Super Admin can modify customization settings";
+  }
+  for (const key of Object.keys(prev)) {
+    if (!(key in next) && !allowed.has(key)) return "Only Super Admin can modify customization settings";
+  }
+  return null;
+}
+
 app.get("/api/health", (_req, res) => {
   const configured = Boolean(GITHUB_TOKEN);
   const healthy = configured && !lastGithubError;
@@ -207,9 +301,48 @@ app.get("/api/health", (_req, res) => {
     owner: GITHUB_OWNER,
     repo: GITHUB_REPO,
     branch: GITHUB_BRANCH,
+    authRequired: process.env.REQUIRE_AUTH !== "false",
     lastSyncAt: lastGithubSuccess,
     lastError: lastGithubError
   });
+});
+
+app.post("/api/login", async (req, res) => {
+  try {
+    const username = String(req.body?.username || "").trim().toLowerCase();
+    const password = String(req.body?.password || "");
+    if (!username || !password) return res.status(400).json({ ok: false, error: "Missing credentials" });
+    const users = await loadUsers();
+    const user = users.find(u => String(u.username || "").trim().toLowerCase() === username && u.active !== false);
+    if (!user || !user.passwordHash || !user.passwordSalt) return res.status(401).json({ ok: false, error: "Invalid credentials" });
+    const hash = hashPasswordPBKDF2(password, user.passwordSalt);
+    if (!safeEqual(hash, user.passwordHash)) return res.status(401).json({ ok: false, error: "Invalid credentials" });
+    const token = crypto.randomBytes(32).toString("hex");
+    sessions.set(token, { token, userId: user.id, username: user.username, role: user.role, expiresAt: Date.now() + SESSION_TTL_MS });
+    return res.json({ ok: true, token, user: sanitizeUser(user) });
+  } catch (error) {
+    console.error("POST /api/login failed:", error.message);
+    return res.status(500).json({ ok: false, error: "Login failed" });
+  }
+});
+
+app.get("/api/me", async (req, res) => {
+  const session = getSession(req);
+  if (!session) return res.status(401).json({ ok: false, error: "Authentication required" });
+  try {
+    const users = await loadUsers();
+    const user = users.find(u => u.id === session.userId && u.active !== false);
+    if (!user) return res.status(401).json({ ok: false, error: "Session invalid" });
+    return res.json({ ok: true, user: sanitizeUser(user) });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: "Unable to load session" });
+  }
+});
+
+app.post("/api/logout", (req, res) => {
+  const token = authToken(req);
+  if (token) sessions.delete(token);
+  return res.json({ ok: true });
 });
 
 app.get("/api/state", async (_req, res) => {
@@ -240,6 +373,17 @@ app.get("/api/state", async (_req, res) => {
 app.put("/api/state", async (req, res) => {
   try {
     requireToken();
+    const session = getSession(req);
+    const authRequired = process.env.REQUIRE_AUTH !== "false";
+    if (authRequired && !session) {
+      return res.status(401).json({ ok: false, error: "Authentication required" });
+    }
+    let currentUser = null;
+    if (session) {
+      const users = await loadUsers();
+      currentUser = users.find(u => u.id === session.userId && u.active !== false) || null;
+      if (!currentUser) return res.status(401).json({ ok: false, error: "Session invalid" });
+    }
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       return res.status(400).json({ ok: false, error: "Invalid state payload" });
     }
@@ -252,6 +396,21 @@ app.put("/api/state", async (req, res) => {
       return res.status(400).json({ ok: false, error: "No known data section was provided" });
     }
     for (const key of keys) validateSection(key, sections[key]);
+
+    if (currentUser) {
+      const permissionError = canWriteSections(currentUser, keys);
+      if (permissionError) return res.status(403).json({ ok: false, error: permissionError });
+      if (keys.includes("employees")) {
+        const prevEmployees = stateCache?.employees || await githubGetFile(DATA_FILES.employees);
+        const err = validateEmployeeWrite(currentUser, sections.employees, prevEmployees);
+        if (err) return res.status(403).json({ ok: false, error: err });
+      }
+      if (keys.includes("settings")) {
+        const prevSettings = stateCache?.settings || await githubGetFile(DATA_FILES.settings);
+        const err = validateSettingsWrite(currentUser, sections.settings, prevSettings);
+        if (err) return res.status(403).json({ ok: false, error: err });
+      }
+    }
 
     const results = {};
     for (const key of keys) {
