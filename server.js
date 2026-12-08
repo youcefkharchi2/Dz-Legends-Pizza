@@ -46,7 +46,9 @@ const DATA_FILES = {
   expenses: "data/expenses.json",
   employees: "data/employees.json",
   settings: "data/settings.json",
-  employeePayments: "data/employeePayments.json"
+  employeePayments: "data/employeePayments.json",
+  stock: "data/stock.json",
+  stockMovements: "data/stock-movements.json"
 };
 
 function githubHeaders() {
@@ -167,7 +169,7 @@ async function readCentralState() {
     try {
       data = await githubGetFile(filePath);
     } catch (error) {
-      const optional = new Set(["employeePayments"]);
+      const optional = new Set(["employeePayments", "stock", "stockMovements"]);
       if (optional.has(key) && /not found/i.test(String(error.message || ""))) {
         data = [];
       } else {
@@ -343,6 +345,116 @@ app.post("/api/logout", (req, res) => {
   const token = authToken(req);
   if (token) sessions.delete(token);
   return res.json({ ok: true });
+});
+
+function inScope(dateValue, body) {
+  const d = String(dateValue || "").slice(0, 10);
+  if (!d) return false;
+  if (body.scope === "today") return d === String(body.today || "").slice(0, 10);
+  if (body.scope === "month") {
+    const m = String(body.month || "").slice(0, 7);
+    return !!m && d.slice(0, 7) === m;
+  }
+  if (body.scope === "range") {
+    const from = String(body.dateFrom || "").slice(0, 10);
+    const to = String(body.dateTo || "").slice(0, 10);
+    return !!from && !!to && d >= from && d <= to;
+  }
+  if (body.scope === "all") return true;
+  return false;
+}
+
+app.post("/api/reset-data", async (req, res) => {
+  try {
+    requireToken();
+    const session = getSession(req);
+    const authRequired = process.env.REQUIRE_AUTH !== "false";
+    if (authRequired && !session) return res.status(401).json({ ok: false, error: "Authentication required" });
+    const users = await loadUsers();
+    const currentUser = session ? users.find(u => u.id === session.userId && u.active !== false) : null;
+    if (authRequired && !currentUser) return res.status(401).json({ ok: false, error: "Session invalid" });
+    if (!isAdmin(currentUser)) return res.status(403).json({ ok: false, error: "Admin permission required" });
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (body.scope === "all" && !isSuperAdmin(currentUser)) return res.status(403).json({ ok: false, error: "Only Super Admin can perform a complete reset" });
+    const scope = String(body.scope || "");
+    const allowed = ["orders", "expenses", "employeePayments", "stock", "stockMovements"];
+    const categories = Array.isArray(body.categories) ? body.categories.filter(c => allowed.includes(c)) : [];
+    const confirmText = String(body.confirmText || "").trim();
+    if (!["today", "range", "month", "all"].includes(scope)) return res.status(400).json({ ok: false, error: "Invalid scope" });
+    if (!categories.length) return res.status(400).json({ ok: false, error: "No categories selected" });
+    if (confirmText !== "DELETE") return res.status(400).json({ ok: false, error: "Confirmation DELETE required" });
+    if (scope === "range" && (!String(body.dateFrom||"").slice(0,10) || !String(body.dateTo||"").slice(0,10))) return res.status(400).json({ ok: false, error: "Date range required" });
+    if (scope === "month" && !String(body.month||"").slice(0,7)) return res.status(400).json({ ok: false, error: "Month required" });
+    if (scope === "today" && !String(body.today||"").slice(0,10)) return res.status(400).json({ ok: false, error: "Today date required" });
+
+    const state = await readCentralState();
+    const next = {};
+    const summary = {};
+
+    if (categories.includes("orders")) {
+      const before = Array.isArray(state.orders) ? state.orders : [];
+      const keep = before.filter(o => !inScope(o.date, body));
+      next.orders = keep;
+      summary.orders = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+    if (categories.includes("expenses")) {
+      const before = Array.isArray(state.expenses) ? state.expenses : [];
+      const keep = before.filter(o => !inScope(o.date, body));
+      next.expenses = keep;
+      summary.expenses = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+    if (categories.includes("employeePayments")) {
+      const before = Array.isArray(state.employeePayments) ? state.employeePayments : [];
+      const keep = before.filter(o => !inScope(o.paymentDate || o.workDate || o.date, body));
+      next.employeePayments = keep;
+      summary.employeePayments = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+    if (categories.includes("stock")) {
+      const before = Array.isArray(state.stock) ? state.stock : [];
+      // Stock quantities are not date-scoped business records; only allow explicit full reset of stock file if selected with scope all.
+      const keep = scope === "all" ? [] : before;
+      next.stock = keep;
+      summary.stock = { before: before.length, deleted: before.length - keep.length, after: keep.length, note: scope === "all" ? "reset" : "kept (no date scope)" };
+    }
+    if (categories.includes("stockMovements")) {
+      const before = Array.isArray(state.stockMovements) ? state.stockMovements : [];
+      const keep = before.filter(o => !inScope(o.date || o.createdAt || (o.at ? String(o.at).slice(0,10) : ""), body));
+      next.stockMovements = keep;
+      summary.stockMovements = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+
+    // Never touch products/categories/employees/settings business config except audit log.
+    const settings = state.settings && typeof state.settings === "object" ? { ...state.settings } : {};
+    const audit = Array.isArray(settings.dataAudit) ? settings.dataAudit.slice() : [];
+    audit.unshift({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      at: new Date().toISOString(),
+      by: { id: currentUser.id, name: currentUser.name, username: currentUser.username, role: currentUser.role },
+      scope, categories, dateFrom: body.dateFrom || "", dateTo: body.dateTo || "", month: body.month || "", today: body.today || "",
+      summary
+    });
+    settings.dataAudit = audit.slice(0, 100);
+    next.settings = settings;
+
+    const keys = Object.keys(next);
+    for (const key of keys) validateSection(key, next[key]);
+
+    for (const key of keys) {
+      await githubPutFile(DATA_FILES[key], next[key], "Reset " + key + " via DZ Legends Pizza");
+    }
+
+    if (stateCache) {
+      for (const key of keys) stateCache[key] = next[key];
+      cacheTime = Date.now();
+    }
+    lastGithubSuccess = new Date().toISOString();
+    lastGithubError = null;
+    return res.json({ ok: true, updated: keys, summary, updatedAt: lastGithubSuccess });
+  } catch (error) {
+    console.error("POST /api/reset-data failed:", error.message);
+    return res.status(500).json({ ok: false, error: error.message || "Reset failed" });
+  }
 });
 
 app.get("/api/state", async (_req, res) => {

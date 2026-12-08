@@ -93,6 +93,12 @@
     lastSyncStale = false;
     return payload;
   }
+  function safeSave(action, ...sections) {
+    for (const key of sections.flat()) if (key) markDirty(key);
+    const run = () => (action ? Promise.resolve(action()) : Promise.resolve({ ok: true, skipped: true }));
+    if (!sections.flat().some(k => dirtySections.has(k))) return run().catch(() => {});
+    return save().then(run).catch(e => { fail(e && e.message ? e.message : "Échec de l'enregistrement."); throw e; });
+  }
   function migrate(s) {
     const fresh = initial();
     const out = { ...fresh, ...s, settings: { ...fresh.settings, ...(s.settings || {}) } };
@@ -101,7 +107,8 @@
     out.orders = (s.orders || []).map(({ stockApplied, ...o }) => ({ status: "Terminée", payment: t("cash"), ...o, items: Array.isArray(o.items) ? o.items.map(i => ({ ...i, cost: Number(i.cost || 0), price: Number(i.price || 0), qty: Number(i.qty || 0), profit: Number.isFinite(Number(i.profit)) ? Number(i.profit) : (Number(i.price || 0) - Number(i.cost || 0)) })) : [] }));
     out.expenses = s.expenses || [];
     out.employeePayments = Array.isArray(s.employeePayments) ? s.employeePayments.map(x => ({ id: x.id || uid(), employeeId: x.employeeId || "", employeeName: String(x.employeeName || ""), workDate: String(x.workDate || x.date || today()).slice(0, 10), paymentDate: String(x.paymentDate || x.date || today()).slice(0, 10), workHours: Number(x.workHours || 0), workMinutes: Number(x.workMinutes || 0), amount: Number(x.amount || 0), note: String(x.note || "") })) : [];
-    delete out.stock; delete out.stockMovements;
+    if (Array.isArray(s.stock)) out.stock = s.stock; else delete out.stock;
+    if (Array.isArray(s.stockMovements)) out.stockMovements = s.stockMovements; else delete out.stockMovements;
     out.employees = (s.employees || []).map(e => ({ active: true, permissions: [], actions: {}, username: "", passwordHash: "", passwordSalt: "", ...e, actions: normalizeActions(e) }));
     const fee = Number(out.settings.deliveryFee);
     out.settings.deliveryFee = Number.isFinite(fee) && fee >= 0 ? fee : DEFAULT_DELIVERY_FEE;
@@ -116,7 +123,7 @@
   function hashPassword(password, salt = b64(crypto.getRandomValues(new Uint8Array(16)))) { return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]).then(key => crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromB64(salt), iterations: 120000, hash: "SHA-256" }, key, 256)).then(bits => ({ salt, hash: b64(bits) })); }
   async function checkPassword(employee, password) { if (employee.passwordHash && employee.passwordSalt) { const result = await hashPassword(password, employee.passwordSalt); return result.hash === employee.passwordHash; } if (employee.password) { const valid = employee.password === password; if (valid) { const result = await hashPassword(password); employee.passwordHash = result.hash; employee.passwordSalt = result.salt; delete employee.password; markDirty("employees"); await save(); } return valid; } return false; }
   async function protectLegacyPasswords() { let changed = false; for (const employee of state.employees) { if (employee.password && !employee.passwordHash) { const result = await hashPassword(employee.password); employee.passwordHash = result.hash; employee.passwordSalt = result.salt; delete employee.password; changed = true; } } if (changed) { markDirty("employees"); await save(); } }
-  let state, page = "dashboard", cart = [], modal = null, currentUser = null, loginBusy = false;
+  let state, page = "dashboard", cart = [], modal = null, currentUser = null, loginBusy = false, saleSubmitting = false;
   function isSuperAdmin(user = currentUser) {
     const role = String(user?.role || "").trim().toLowerCase();
     return role === SUPER_ADMIN_ROLE.toLowerCase() || role === "super admin" || role === "super administrateur" || role === "superadmin" || role === "super-administrateur" || role === ADMIN_ROLE.toLowerCase() || role === "admin" || role === "administrateur" || role === t("admin").toLowerCase();
@@ -131,6 +138,14 @@
   function setSession(user) { currentUser = user; }
   async function logout() { try { await apiLogout(); } catch {} currentUser = null; page = "dashboard"; location.hash = ""; if (ENABLE_LOGIN) return showLogin(); const admin = state.employees.find(e => isAdmin(e) && e.active !== false) || state.employees.find(e => e.active !== false) || state.employees[0] || null; currentUser = admin; layout(); }
   function showConnectionError(message) { document.getElementById("app").innerHTML = `<main class="auth-page"><div class="auth-card"><div class="auth-card-logo"><img src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></div><h1>Connexion au serveur impossible</h1><p class="auth-subtitle">${esc(message || "Le serveur est inaccessible. Vérifiez votre connexion internet.")}</p><button class="btn primary auth-submit" onclick="location.reload()">Réessayer</button></div></main>`; }
+  function toast(message, type = "ok") {
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = String(message || "");
+    el.className = "toast show " + (type === "error" ? "error" : "ok");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.classList.remove("show"); }, 2600);
+  }
   function fail(message) { toast(message, "error"); }
   function setFavicon(image) { let link = document.querySelector("link[data-dz-favicon]"); if (!link) { link = document.createElement("link"); link.rel = "icon"; link.dataset.dzFavicon = "true"; document.head.append(link); } if (image) { link.type = "image/png"; link.sizes = "64x64"; link.href = image; } else { link.type = "image/svg+xml"; link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317191a'/%3E%3Cpath d='M32 10 38 26 54 32 38 38 32 54 26 38 10 32 26 26Z' fill='%23f5c64c'/%3E%3C/svg%3E"; } }
   function brandMark() { const logo = (state && state.settings && (state.settings.customization?.logo || state.settings.logo)) || STORE_LOGO_URL; return `<img class="brand-logo" src="${esc(logo)}" alt="DZ Legends Pizza">`; }
@@ -372,7 +387,46 @@
         </div>
         <div class="panel" style="margin-top:14px"><h3 style="margin-top:0">${t("permissionsControl")}</h3><p class="muted">Configurez l'accès par rôle (boutons/actions principaux).</p><div id="perm-grid" class="perm-grid"></div><div class="actions" style="margin-top:10px"><button class="btn primary" id="save-perms" type="button">${t("save")}</button></div></div>
       </div>` : "";
-    return `<div class="grid two"><div class="panel"><h2>${t("settingsTitle")}</h2><form id="settings-form"><div class="field"><label>${t("name")}</label><input name="name" required value="${esc(state.settings.name)}"></div><div class="field"><label>${t("address")}</label><input name="address" value="${esc(state.settings.address)}"></div><div class="field"><label>${t("phone")}</label><input name="phone" value="${esc(state.settings.phone)}"></div><div class="field"><label>${t("logo")}</label><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"><div class="image-preview small-preview">${state.settings.logo ? `<img src="${state.settings.logo}" alt="Logo">` : t("noLogo")}</div></div><button class="btn primary">${t("save")}</button></form></div><div class="panel"><h2>${t("localData")}</h2><p class="muted">${t("persistNote")}</p><div class="actions"><button class="btn" id="export">${t("backup")}</button><label class="btn">${t("restore")}<input id="import" type="file" accept="application/json" hidden></label><button class="btn" id="refresh">${t("refresh")}</button></div><p class="muted">${t("browserNote")}</p></div></div>${superBlock}`;
+    return `<div class="grid two"><div class="panel"><h2>${t("settingsTitle")}</h2><form id="settings-form"><div class="field"><label>${t("name")}</label><input name="name" required value="${esc(state.settings.name)}"></div><div class="field"><label>${t("address")}</label><input name="address" value="${esc(state.settings.address)}"></div><div class="field"><label>${t("phone")}</label><input name="phone" value="${esc(state.settings.phone)}"></div><div class="field"><label>${t("logo")}</label><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"><div class="image-preview small-preview">${state.settings.logo ? `<img src="${state.settings.logo}" alt="Logo">` : t("noLogo")}</div></div><button class="btn primary">${t("save")}</button></form></div><div class="panel"><h2>${t("localData")}</h2><p class="muted">${t("persistNote")}</p><div class="actions"><button class="btn" id="export">${t("backup")}</button><label class="btn">${t("restore")}<input id="import" type="file" accept="application/json" hidden></label><button class="btn" id="refresh">${t("refresh")}</button></div><p class="muted">${t("browserNote")}</p></div></div>      <div class="panel" id="data-management-panel" style="margin-top:18px;border:1px solid #f0d6a8">
+        <h2>Gestion des données</h2>
+        <p class="muted">Centre de gestion et de réinitialisation des données. Les produits, catégories, comptes employés/administrateurs, identifiants, permissions et paramètres ne sont jamais supprimés par ces actions.</p>
+        <div class="alert" style="margin:12px 0;padding:12px;border-radius:12px;background:#fff8e8;border:1px solid #f0d6a8;color:#7a5a00">
+          <strong>Attention :</strong> les suppressions sont irréversibles. Exportez une sauvegarde avant toute opération importante.
+        </div>
+        <div class="actions" style="margin-bottom:14px">
+          <button class="btn" id="export-backup" type="button">Exporter une sauvegarde complète</button>
+          <button class="btn" id="import-backup" type="button">Restaurer une sauvegarde</button>
+        </div>
+        <div class="grid two" style="gap:14px">
+          <div class="field"><label>Périmètre de réinitialisation</label><select id="reset-scope"><option value="today">Aujourd'hui</option><option value="range">Plage de dates</option><option value="month">Mois</option><option value="all">Tout l'historique (réinitialisation complète)</option></select></div>
+          <div class="field"><label>Date du jour (pour "Aujourd'hui")</label><input id="reset-today" type="date" value="${today()}"></div>
+        </div>
+        <div class="grid three" style="gap:14px">
+          <div class="field"><label>Date début</label><input id="reset-from" type="date" value="${today()}"></div>
+          <div class="field"><label>Date fin</label><input id="reset-to" type="date" value="${today()}"></div>
+          <div class="field"><label>Mois</label><input id="reset-month" type="month" value="${today().slice(0,7)}"></div>
+        </div>
+        <div style="margin-top:10px">
+          <label style="display:block;margin-bottom:8px;font-weight:600">Données à supprimer / réinitialiser</label>
+          <div class="grid two" style="gap:8px">
+            <label class="check"><input type="checkbox" class="reset-cat" value="orders" checked> Commandes + historique des ventes + bénéfices/CA liés</label>
+            <label class="check"><input type="checkbox" class="reset-cat" value="expenses" checked> Dépenses</label>
+            <label class="check"><input type="checkbox" class="reset-cat" value="employeePayments" checked> Paiements employés / historique des paiements</label>
+            <label class="check"><input type="checkbox" class="reset-cat" value="stockMovements"> Historique des mouvements de stock</label>
+            <label class="check"><input type="checkbox" class="reset-cat" value="stock"> Quantités de stock (uniquement remise à zéro complète)</label>
+          </div>
+          <p class="muted" style="margin-top:8px">Les rapports/statistiques sont calculés à partir des données ci-dessus ; ils seront mis à jour automatiquement après suppression. Les produits, prix, coûts et quantités de stock ne sont pas modifiés sauf si vous cochez explicitement "Quantités de stock".</p>
+        </div>
+        <div id="reset-summary" class="panel" style="margin-top:14px;background:#fafafa">
+          <strong>Résumé avant suppression</strong>
+          <div id="reset-summary-body" class="muted" style="margin-top:8px">Sélectionnez un périmètre puis cliquez sur "Prévisualiser la suppression".</div>
+        </div>
+        <div class="actions" style="margin-top:14px">
+          <button class="btn" id="preview-reset" type="button">Prévisualiser la suppression</button>
+          <button class="btn danger" id="run-reset" type="button">Procéder à la réinitialisation</button>
+        </div>
+        <p class="muted" style="margin-top:10px">Réservé aux administrateurs autorisés. Seul le Super Administrateur peut effectuer une réinitialisation complète de tout l'historique.</p>
+      </div>${superBlock}`;
   }
   function render() { const content = document.getElementById("content"); content.innerHTML = page === "dashboard" ? dashboard() : page === "pos" ? pos() : page === "products" ? products() : page === "categories" ? categories() : page === "orders" ? orders() : page === "expenses" ? expenses() : page === "reports" ? reports() : page === "deliveryFee" ? deliveryFeeSettings() : page === "employees" ? employees() : settings(); bind(); }
   function bind() {
@@ -404,6 +458,7 @@
     document.querySelectorAll("[data-edit-payment]").forEach(x => x.onclick = () => { if (!canAction("edit") && !canAction("financial") && !isAdmin()) return fail(t("noAccess")); paymentModal((state.employeePayments||[]).find(p => p.id === x.dataset.editPayment)); });
     document.querySelectorAll("[data-delete-payment]").forEach(x => x.onclick = () => { if (!canAction("delete") && !canAction("financial") && !isAdmin()) return fail(t("noAccess")); const item = (state.employeePayments||[]).find(p => p.id === x.dataset.deletePayment); confirmModal(t("deletePayment"), t("paymentDeleted")+" ?", () => { state.employeePayments = (state.employeePayments||[]).filter(p => p.id !== item.id); safeSave(() => { render(); toast(t("paymentDeleted")); }, "employeePayments"); }); });
     bindSuperAdmin();
+    bindDataManagement();
     document.querySelectorAll("[data-edit-employee]").forEach(x => x.onclick = () => { if (canAction("edit")) employeeModal(state.employees.find(e => e.id === x.dataset.editEmployee)); else fail(t("cannotEditAdmin")); });
     document.querySelectorAll("[data-delete-employee]").forEach(x => x.onclick = () => { const target = state.employees.find(e => e.id === x.dataset.deleteEmployee); if (!canAction("delete")) return fail(t("cannotDeleteAdmin")); if (isAdmin(target) && target.active !== false && state.employees.filter(e => isAdmin(e) && e.active !== false).length <= 1) return fail(t("adminProtected")); confirmModal(t("confirmDeleteEmployee"), t("employeeRemoved"), () => { state.employees = state.employees.filter(e => e.id !== x.dataset.deleteEmployee); safeSave(() => { render(); toast(t("employeeDeleted")); }, "employees"); }); });
     document.getElementById("export")?.addEventListener("click", exportData);
@@ -442,6 +497,8 @@
       const items = cart.map(i => ({ id: i.id, name: i.name, price: i.price, cost: i.cost || 0, profit: unitProfit(i.price, i.cost || 0), qty: i.qty }));
       const productProfit = items.reduce((a, i) => a + i.profit * i.qty, 0);
       const order = { id: uid(), date: new Date().toISOString(), items, total: payable, deliveryFee, productProfit, status: t("active"), payment: String(fd.get("payment") || t("cash")), deliveryMethod, received, change: received - payable };
+      if (saleSubmitting) return;
+      saleSubmitting = true;
       state.orders.push(order);
       cart = [];
       safeSave(() => {
@@ -449,7 +506,7 @@
         layout();
         openModal(t("saleCompleted"), `<div class="sale-done"><div class="sale-done-icon">✓</div><div class="sale-done-id">#${esc(String(order.id).slice(0, 8).toUpperCase())}</div><div class="sale-done-total">${money(order.total)}</div><div class="sale-done-change">${t("change")} : ${money(order.change)}</div><p class="muted">${esc(t("saleDoneHint"))}</p></div>`, () => { printOrder(order); }, t("printTicket"));
         document.getElementById("modal-backdrop")?.querySelector(".modal")?.classList.add("modal-compact");
-      }, "orders");
+      }, "orders").then(() => { try { printOrder(order); } catch (err) { fail((err && err.message) || "Echec lors de l'impression."); } closeModal(); saleSubmitting = false; }).catch(() => { saleSubmitting = false; });
     });
     const paymentForm = document.getElementById("modal-form");
     const deliverySelect = paymentForm?.querySelector("[name=delivery]");
@@ -651,6 +708,166 @@
     return labels[key] || fallback;
   }
 
+
+  function selectedResetCategories() {
+    return [...document.querySelectorAll(".reset-cat:checked")].map(x => x.value);
+  }
+  function resetScopePayload() {
+    const scope = document.getElementById("reset-scope")?.value || "today";
+    return {
+      scope,
+      today: document.getElementById("reset-today")?.value || today(),
+      dateFrom: document.getElementById("reset-from")?.value || "",
+      dateTo: document.getElementById("reset-to")?.value || "",
+      month: document.getElementById("reset-month")?.value || ""
+    };
+  }
+  function inScopeLocal(dateValue, payload) {
+    const d = String(dateValue || "").slice(0,10);
+    if (!d) return false;
+    if (payload.scope === "today") return d === String(payload.today||"").slice(0,10);
+    if (payload.scope === "month") { const m = String(payload.month||"").slice(0,7); return !!m && d.slice(0,7) === m; }
+    if (payload.scope === "range") { const from = String(payload.dateFrom||"").slice(0,10); const to = String(payload.dateTo||"").slice(0,10); return !!from && !!to && d >= from && d <= to; }
+    if (payload.scope === "all") return true;
+    return false;
+  }
+  function resetPreview() {
+    const payload = resetScopePayload();
+    const cats = selectedResetCategories();
+    const lines = [];
+    const push = (label, before, del, after, note) => lines.push('<li><strong>' + esc(label) + '</strong> : ' + del + ' supprimé(s) / ' + before + ' (reste ' + after + ')' + (note ? ' <span class="muted">(' + esc(note) + ')</span>' : '') + '</li>');
+    if (cats.includes("orders")) { const before=(state.orders||[]).length; const del=(state.orders||[]).filter(o=>inScopeLocal(o.date,payload)).length; push("Commandes / ventes / bénéfices liés", before, del, before-del); }
+    if (cats.includes("expenses")) { const before=(state.expenses||[]).length; const del=(state.expenses||[]).filter(o=>inScopeLocal(o.date,payload)).length; push("Dépenses", before, del, before-del); }
+    if (cats.includes("employeePayments")) { const before=(state.employeePayments||[]).length; const del=(state.employeePayments||[]).filter(o=>inScopeLocal(o.paymentDate||o.workDate||o.date,payload)).length; push("Paiements employés", before, del, before-del); }
+    if (cats.includes("stock")) { const before=Array.isArray(state.stock)?state.stock.length:0; const del = payload.scope==="all"?before:0; push("Stock (quantités)", before, del, before-del, payload.scope==="all"?"remise à zéro complète":"conservé hors réinitialisation complète"); }
+    if (cats.includes("stockMovements")) { const before=Array.isArray(state.stockMovements)?state.stockMovements.length:0; const del=(state.stockMovements||[]).filter(o=>inScopeLocal(o.date||o.createdAt||(o.at?String(o.at).slice(0,10):""),payload)).length; push("Mouvements de stock", before, del, before-del); }
+    const scopeLabel = payload.scope==="today" ? "Aujourd'hui ("+esc(payload.today)+")" : payload.scope==="range" ? ("Plage "+esc(payload.dateFrom)+" → "+esc(payload.dateTo)) : payload.scope==="month" ? ("Mois "+esc(payload.month)) : "Tout l'historique";
+    const warns = [];
+    if (!cats.length) warns.push("Aucune catégorie sélectionnée.");
+    if (payload.scope==="all") warns.push("Réinitialisation complète : action très sensible, Super Administrateur uniquement.");
+    if (cats.includes("stock") && payload.scope!=="all") warns.push("Les quantités de stock ne sont pas supprimées sur une période (sélection ignorée sauf remise à zéro complète).");
+    warns.push("Produits, catégories, comptes, identifiants, permissions et paramètres seront conservés.");
+    const html = '<div><div><strong>Périmètre :</strong> '+scopeLabel+'</div>'
+      + '<div style="margin-top:8px"><strong>Catégories :</strong> '+(cats.length?esc(cats.join(", ")):"aucune")+'</div>'
+      + (warns.length?'<div style="margin-top:8px;color:#8a4b00">'+warns.map(w=>'<div>• '+esc(w)+'</div>').join('')+'</div>':'')
+      + '<ul style="margin-top:10px;padding-left:18px">'+(lines.join("") || '<li class="muted">Aucune donnée ciblée.</li>')+'</ul></div>';
+    const box = document.getElementById("reset-summary-body");
+    if (box) box.innerHTML = html;
+    return { payload, cats, html, linesCount: lines.length };
+  }
+  async function downloadBackup() {
+    const backup = {
+      type: "dz-legends-pizza-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      exportedBy: currentUser() ? { id: currentUser().id, name: currentUser().name, role: currentUser().role } : null,
+      data: JSON.parse(JSON.stringify(state))
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    a.href = URL.createObjectURL(blob);
+    a.download = "dz-legends-pizza-backup-" + stamp + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    // basic verification: blob created with expected size
+    if (!blob.size || blob.size < 20) throw new Error("La sauvegarde n'a pas pu être créée.");
+    return { ok: true, size: blob.size, name: a.download };
+  }
+  async function restoreBackupFile(file) {
+    const text = await file.text();
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { throw new Error("Fichier de sauvegarde invalide."); }
+    const data = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    if (!data || typeof data !== "object") throw new Error("Sauvegarde invalide.");
+    if (!Array.isArray(data.products) || !Array.isArray(data.categories) || !Array.isArray(data.orders) || !Array.isArray(data.expenses) || !Array.isArray(data.employees) || !data.settings) {
+      throw new Error("Sauvegarde incomplète ou incompatible.");
+    }
+    return data;
+  }
+  function bindDataManagement() {
+    const panel = document.getElementById("data-management-panel");
+    if (!panel) return;
+    const canManage = isAdmin();
+    if (!canManage) { panel.style.display = "none"; return; }
+    const isSuper = isSuperAdmin();
+    document.getElementById("export-backup")?.addEventListener("click", async () => {
+      try { const r = await downloadBackup(); toast("Sauvegarde exportée."); }
+      catch (e) { fail(e.message || "Échec de la sauvegarde."); }
+    });
+    document.getElementById("import-backup")?.addEventListener("click", () => {
+      if (!isSuper) return fail("Seul le Super Administrateur peut restaurer une sauvegarde complète.");
+      const input = document.createElement("input");
+      input.type = "file"; input.accept = "application/json";
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        let data;
+        try { data = await restoreBackupFile(file); } catch (e) { return fail(e.message); }
+        confirmModal("Restaurer une sauvegarde", "La sauvegarde sélectionnée remplacera les données métier actuelles (commandes, dépenses, paiements, paramètres liés). Les comptes/permissions existants seront conservés si présents dans la sauvegarde. Continuer ?", async () => {
+          // Preserve current session-critical fields by keeping structure but restore data as-is (validated by server on save)
+          const safe = migrate(data);
+          // never allow missing critical identity arrays
+          if (!Array.isArray(safe.employees) || !safe.employees.length) return fail("Sauvegarde invalide: comptes manquants.");
+          state = safe;
+          dirtySections = new Set(["products","categories","orders","expenses","employees","settings","employeePayments","stock","stockMovements"]);
+          safeSave(async () => { await refreshFromServer(false).catch(()=>{}); render(); toast("Sauvegarde restaurée."); }, "products","categories","orders","expenses","employees","settings","employeePayments");
+        }, "Restaurer");
+      };
+      input.click();
+    });
+
+    document.getElementById("preview-reset")?.addEventListener("click", () => { resetPreview(); });
+    document.getElementById("run-reset")?.addEventListener("click", async () => {
+      const preview = resetPreview();
+      const { payload, cats } = preview;
+      if (!cats.length) return fail("Sélectionnez au moins une catégorie.");
+      if (payload.scope === "range" && (!payload.dateFrom || !payload.dateTo)) return fail("Sélectionnez une plage de dates valide.");
+      if (payload.scope === "month" && !payload.month) return fail("Sélectionnez un mois.");
+      if (payload.scope === "all" && !isSuper) return fail("Seul le Super Administrateur peut effectuer une réinitialisation complète.");
+      // block stock-only weirdness: stock without all is ignored
+      const effectiveCats = cats.filter(c => !(c === "stock" && payload.scope !== "all"));
+      if (!effectiveCats.length) return fail("Aucune donnée supprimable pour ce périmètre.");
+      // final confirmation with DELETE
+      const summaryBox = document.getElementById("reset-summary-body")?.innerHTML || "";
+      const title = payload.scope === "all" ? "Confirmation finale - Réinitialisation complète" : "Confirmation de suppression";
+      openModal(title,
+        '<div class="alert" style="margin-bottom:12px;padding:12px;border-radius:12px;background:#fff3f3;border:1px solid #f2caca;color:#8a1f1f"><strong>Action irréversible.</strong> Vérifiez le résumé avant de continuer.</div>' +
+        '<div style="max-height:220px;overflow:auto;padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:12px">' + summaryBox + '</div>' +
+        '<div class="field"><label>Tapez DELETE pour confirmer</label><input name="confirmText" placeholder="DELETE" autocomplete="off" required></div>' +
+        (payload.scope === "all" ? '<div class="field"><label>Confirmation finale (tapez RESET COMPLET)</label><input name="confirmAll" placeholder="RESET COMPLET" autocomplete="off" required></div>' : '') +
+        '<p class="muted">Aucune suppression automatique. Les produits, catégories, comptes, identifiants, permissions et paramètres seront conservés.</p>',
+        async (fd, form) => {
+          const confirmText = String(fd.get("confirmText") || "").trim();
+          if (confirmText !== "DELETE") return formError(form, "Vous devez taper DELETE exactement.");
+          if (payload.scope === "all") {
+            const confirmAll = String(fd.get("confirmAll") || "").trim().toUpperCase();
+            if (confirmAll !== "RESET COMPLET") return formError(form, "Tapez RESET COMPLET pour confirmer la réinitialisation complète.");
+          }
+          // require backup acknowledgement by exporting? no - offer but not force impossible; we already have button. We'll require checkbox.
+          try {
+            const res = await fetch(API_BASE + "/api/reset-data", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", ...authHeaders() },
+              body: JSON.stringify({ ...payload, categories: effectiveCats, confirmText })
+            });
+            const out = await res.json().catch(() => ({}));
+            if (res.status === 401) { setSessionToken(""); throw new Error(out.error || "Session expirée. Reconnectez-vous."); }
+            if (res.status === 403) throw new Error(out.error || "Action non autorisée.");
+            if (!res.ok || out.ok === false) throw new Error(out.error || "Échec de la réinitialisation.");
+            await refreshFromServer(true);
+            render();
+            const summary = out.summary || {};
+            const lines = Object.entries(summary).filter(([k]) => k !== "settingsAudit").map(([k,v]) => k + ": " + (v.deleted ?? 0) + " supprimé(s)").join(" | ");
+            toast("Réinitialisation terminée. " + (lines || ""));
+          } catch (e) {
+            fail(e.message || "Échec de la réinitialisation.");
+          }
+        },
+        "Confirmer la suppression"
+      );
+    });
+  }
   function bindSuperAdmin() {
     if (!isSuperAdmin() || page !== "settings") return;
     const bgInput = document.getElementById("custom-bg");
