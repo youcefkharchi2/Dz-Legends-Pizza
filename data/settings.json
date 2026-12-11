@@ -7,5 +7,22 @@
   "favicon32": "",
   "favicon64": "",
   "theme": "dark",
-  "deliveryFee": 50
+  "deliveryFee": 20,
+  "customization": {
+    "backgroundImage": "",
+    "logo": "",
+    "favicon": "",
+    "fontFamily": "",
+    "labels": {},
+    "colors": {
+      "primary": "#d6a928",
+      "bg": "#f5f6f7",
+      "panel": "#ffffff",
+      "text": "#202426",
+      "muted": "#727a7d",
+      "line": "#e4e7e8",
+      "nav": "#171c1d"
+    },
+    "buttonPermissions": {}
+  }
 }
