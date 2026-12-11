@@ -89,7 +89,13 @@
     state.version = (state.version || 0) + 1;
     const response = await fetch(API_BASE + "/api/state", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ sections, version: state.version }) });
     const payload = await response.json().catch(() => ({}));
-    if (response.status === 401) { setSessionToken(""); throw new Error("Session expirée. Reconnectez-vous."); }
+    if (response.status === 401) {
+      setSessionToken("");
+      currentUser = null;
+      const msg = "Session expirée. Reconnectez-vous.";
+      showLogin(msg);
+      throw new Error(msg);
+    }
     if (response.status === 403) throw new Error(payload.error || "Action non autorisée.");
     if (!response.ok || !payload.ok) throw new Error(payload.error || "Échec de l'enregistrement (" + response.status + ")");
     dirtySections.clear();
@@ -142,7 +148,27 @@
   function setSessionToken(token) { try { const key = "dz_session_token"; if (token) sessionStorage.setItem(key, String(token)); else sessionStorage.removeItem(key); } catch {} }
   function getSessionToken() { try { return String(sessionStorage.getItem("dz_session_token") || ""); } catch { return ""; } }
   function authHeaders() { const headers = { "Content-Type": "application/json" }; const token = getSessionToken(); if (token) headers["Authorization"] = "Bearer " + token; return headers; }
-  async function apiLogin(username, password) { const response = await fetch(API_BASE + "/api/login", { method: "POST", headers: authHeaders(), body: JSON.stringify({ username, password }) }); const payload = await response.json().catch(() => ({})); if (!response.ok || !payload.ok || !payload.token) return null; setSessionToken(payload.token); return payload.user || null; }
+  async function apiLogin(username, password) {
+    let response;
+    try {
+      response = await fetch(API_BASE + "/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+    } catch {
+      throw new Error("Impossible de contacter le serveur pour la connexion. Vérifiez votre connexion.");
+    }
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.ok || !payload.token) {
+      const msg = (payload && payload.error) ? String(payload.error) : "Échec de connexion serveur.";
+      const err = new Error(msg);
+      err.status = response.status;
+      throw err;
+    }
+    setSessionToken(payload.token);
+    return payload.user || null;
+  }
   async function apiLogout() {
     const token = getSessionToken();
     if (!token) return;
@@ -168,7 +194,34 @@
   function showLogin(message = "") { document.body.classList.toggle("dark", (state.settings.theme || "dark") !== "light"); setFavicon(state.settings.favicon64 || state.settings.logo); document.documentElement.lang = language; document.documentElement.dir = isRTL() ? "rtl" : "ltr"; const remembered = ""; document.getElementById("app").innerHTML = `<main class="auth-page">${authBackground()}<section class="auth-visual"><div class="auth-logo"><img src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></div><div class="auth-title">DZ LEGENDS<br><span>PIZZA</span></div><p>${t("local")}</p>${state.settings.loginGif ? `<div class="login-gif"><img src="${state.settings.loginGif}" alt="Animation personnalisée"></div>` : `<div class="login-art"><svg viewBox="0 0 240 180" aria-hidden="true"><circle cx="120" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="2"/><path d="M62 96c18-43 98-43 116 0-26 27-90 27-116 0Z" fill="#d6a928"/><path d="M75 96c16 16 74 16 90 0" fill="none" stroke="#5a4211" stroke-width="5"/><circle cx="96" cy="86" r="7" fill="#211b0d"/><circle cx="144" cy="86" r="7" fill="#211b0d"/></svg></div>`}<label class="gif-upload">${t("gifUpload")}<input id="login-gif" type="file" accept="image/gif,image/png,image/jpeg" hidden></label></section><section class="auth-card"><div class="auth-card-logo"><img src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></div><h1>${t("login") === "تسجيل الدخول" ? "Bienvenue chez DZ Legends Pizza" : "Bienvenue chez DZ Legends Pizza"}</h1><p class="auth-subtitle">${t("offlineNote")}</p>${message ? `<div class="auth-error" role="alert">${esc(message)}</div>` : ""}<form id="login-form"><div class="field icon-field"><label for="login-user">${t("username")}</label><span>◉</span><input id="login-user" name="username" autocomplete="username" required value="${remembered}"></div><div class="field icon-field"><label for="login-password">${t("password")}</label><span>◆</span><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" id="show-password" aria-label="Afficher le mot de passe">Voir</button></div><button class="btn primary auth-submit" type="submit" id="login-submit">${t("login")}</button></form><p class="security-note">${t("offlineNote")}</p></section></main>`; document.getElementById("login-form").onsubmit = login; document.getElementById("show-password").onclick = () => { const p = document.getElementById("login-password"); p.type = p.type === "password" ? "text" : "password"; document.getElementById("show-password").textContent = p.type === "password" ? "Voir" : "Masquer"; }; document.getElementById("login-gif").onchange = uploadLoginGif; }
   function showSetup(message = "") { document.body.classList.toggle("dark", (state.settings.theme || "dark") !== "light"); setFavicon(state.settings.favicon64 || state.settings.logo); document.documentElement.lang = language; document.documentElement.dir = isRTL() ? "rtl" : "ltr"; document.getElementById("app").innerHTML = `<main class="auth-page setup-page">${authBackground()}<section class="auth-card setup-card"><div class="auth-card-logo"><img src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></div><div class="setup-badge">${t("firstInstall")}</div><h1>${t("setupAdmin")}</h1><p class="auth-subtitle">${t("adminSetupText")}</p>${message ? `<div class="auth-error">${esc(message)}</div>` : ""}<form id="setup-form"><div class="field"><label>${t("name")}</label><input name="name" required autocomplete="name"></div><div class="field"><label>${t("username")}</label><input name="username" required autocomplete="username" minlength="3"></div><div class="form-row"><div class="field"><label>${t("password")}</label><input name="password" required type="password" minlength="8" autocomplete="new-password"></div><div class="field"><label>${t("passwordConfirm")}</label><input name="confirm" required type="password" minlength="8" autocomplete="new-password"></div></div><button class="btn primary auth-submit" type="submit">${t("setupAdmin")}</button></form><p class="security-note">${t("passwordProtected")}</p></section></main>`; document.getElementById("setup-form").onsubmit = createAdmin; }
   async function uploadLoginGif(e) { const file = e.target.files[0]; if (!file) return; if (!/^image\/(gif|png|jpeg)$/.test(file.type) || file.size > 8 * 1024 * 1024) return fail(t("invalidGif")); const reader = new FileReader(); reader.onload = () => { state.settings.loginGif = reader.result; safeSave(() => { showLogin(); toast(t("saved")); }, "settings"); }; reader.readAsDataURL(file); }
-  async function login(e) { e.preventDefault(); if (loginBusy) return; loginBusy = true; const form = e.currentTarget, button = document.getElementById("login-submit"), username = String(new FormData(form).get("username") || "").trim(); button.disabled = true; button.textContent = t("loading"); const password = String(new FormData(form).get("password") || ""), user = state.employees.find(x => x.username?.toLowerCase() === username.toLowerCase()); try { if (!user || user.active === false || !(await checkPassword(user, password))) throw new Error(t("invalidCredentials")); try { await apiLogin(username, password); } catch {} setSession(user); page = routePage() || "dashboard"; history.replaceState(null, "", `#/${page}`); layout(); toast(`${t("welcomeUser")}, ${user.name}`); } catch (error) { showLogin(error.message); } finally { loginBusy = false; } }
+  async function login(e) {
+    e.preventDefault();
+    if (loginBusy) return;
+    loginBusy = true;
+    const form = e.currentTarget;
+    const button = document.getElementById("login-submit");
+    const username = String(new FormData(form).get("username") || "").trim();
+    button.disabled = true;
+    button.textContent = t("loading");
+    const password = String(new FormData(form).get("password") || "");
+    const user = state.employees.find(x => x.username?.toLowerCase() === username.toLowerCase());
+    try {
+      if (!user || user.active === false || !(await checkPassword(user, password))) throw new Error(t("invalidCredentials"));
+      if (ENABLE_LOGIN) {
+        await apiLogin(username, password);
+      }
+      setSession(user);
+      page = routePage() || "dashboard";
+      history.replaceState(null, "", `#/${page}`);
+      layout();
+      toast(`${t("welcomeUser")}, ${user.name}`);
+    } catch (error) {
+      const msg = error && error.status === 401 ? t("invalidCredentials") : (error && error.message) || t("invalidCredentials");
+      showLogin(msg);
+    } finally {
+      loginBusy = false;
+    }
+  }
   async function createAdmin(e) { e.preventDefault(); const f = new FormData(e.currentTarget), name = String(f.get("name") || "").trim(), username = String(f.get("username") || "").trim(), password = String(f.get("password") || ""), confirm = String(f.get("confirm") || ""); if (!name || username.length < 3) return showSetup(t("usernameLength")); if (password.length < 8) return showSetup(t("passwordLength")); if (password !== confirm) return showSetup(t("passwordsMismatch")); if (state.employees.some(x => x.username?.toLowerCase() === username.toLowerCase())) return showSetup(t("identifierExists")); const hashed = await hashPassword(password); state.employees.push({ id: uid(), name, username, role: ADMIN_ROLE, active: true, permissions: pages.slice(), actions: { view: true, add: true, edit: true, delete: true, completeSales: true, cancelOrders: true, financial: true }, passwordHash: hashed.hash, passwordSalt: hashed.salt }); markDirty("employees"); await save(); setSession(state.employees.at(-1)); page = "dashboard"; layout(); toast(t("saved")); }
   function routePage() { const requested = location.hash.replace(/^#\//, ""); return pages.includes(requested) && canPage(requested) ? requested : null; }
   function restoreMobileNavScroll(nav, left) {
@@ -911,7 +964,13 @@
               body: JSON.stringify({ ...payload, categories: effectiveCats, confirmText })
             });
             const out = await res.json().catch(() => ({}));
-            if (res.status === 401) { setSessionToken(""); throw new Error(out.error || "Session expirée. Reconnectez-vous."); }
+            if (res.status === 401) {
+              setSessionToken("");
+              currentUser = null;
+              const msg = out.error || "Session expirée. Reconnectez-vous.";
+              showLogin(msg);
+              throw new Error(msg);
+            }
             if (res.status === 403) throw new Error(out.error || "Action non autorisée.");
             if (!res.ok || out.ok === false) throw new Error(out.error || "Échec de la réinitialisation.");
             await refreshFromServer(true);
