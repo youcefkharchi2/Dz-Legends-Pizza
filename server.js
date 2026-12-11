@@ -378,7 +378,7 @@ app.post("/api/reset-data", async (req, res) => {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     if (body.scope === "all" && !isSuperAdmin(currentUser)) return res.status(403).json({ ok: false, error: "Only Super Admin can perform a complete reset" });
     const scope = String(body.scope || "");
-    const allowed = ["orders", "expenses", "employeePayments", "stock", "stockMovements"];
+    const allowed = ["orders", "expenses", "employeePayments", "stock", "stockMovements", "categories", "products"];
     const categories = Array.isArray(body.categories) ? body.categories.filter(c => allowed.includes(c)) : [];
     const confirmText = String(body.confirmText || "").trim();
     if (!["today", "range", "month", "all"].includes(scope)) return res.status(400).json({ ok: false, error: "Invalid scope" });
@@ -422,6 +422,20 @@ app.post("/api/reset-data", async (req, res) => {
       const keep = before.filter(o => !inScope(o.date || o.createdAt || (o.at ? String(o.at).slice(0,10) : ""), body));
       next.stockMovements = keep;
       summary.stockMovements = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+    if (categories.includes("categories")) {
+      const before = Array.isArray(state.categories) ? state.categories : [];
+      const delIds = new Set(Array.isArray(body.categoryIds) ? body.categoryIds.map(String) : []);
+      const keep = delIds.size ? before.filter(c => !delIds.has(String(c.id))) : [];
+      const deletedNames = new Set(before.filter(c => !keep.includes(c)).map(c => String(c.name || "")));
+      next.categories = keep;
+      next.products = Array.isArray(state.products) ? state.products.map(p => (deletedNames.has(String(p.category || "")) ? { ...p, category: "Sans catégorie" } : { ...p })) : [];
+      summary.categories = { before: before.length, deleted: before.length - keep.length, after: keep.length };
+    }
+    if (categories.includes("products")) {
+      const before = Array.isArray(state.products) ? state.products : [];
+      next.products = [];
+      summary.products = { before: before.length, deleted: before.length, after: 0 };
     }
 
     // Never touch products/categories/employees/settings business config except audit log.
