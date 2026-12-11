@@ -10,7 +10,8 @@
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 350,
@@ -28,7 +29,8 @@
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 350,
@@ -46,7 +48,8 @@
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 350,
@@ -64,7 +67,8 @@
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 2927,
@@ -84,7 +88,8 @@
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 350,
@@ -104,14 +109,16 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       },
       {
         "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57",
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 600,
@@ -131,7 +138,8 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 2
+        "qty": 2,
+        "profit": 250
       }
     ],
     "total": 550,
@@ -151,14 +159,16 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       },
       {
         "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57",
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 650,
@@ -178,14 +188,16 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       },
       {
         "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57",
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 600,
@@ -205,14 +217,16 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       },
       {
         "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57",
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 600,
@@ -232,7 +246,8 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       }
     ],
     "total": 250,
@@ -252,7 +267,8 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       }
     ],
     "total": 250,
@@ -272,14 +288,16 @@
         "name": "pizza viande",
         "price": 250,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 250
       },
       {
         "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57",
         "name": "Pizza scalob",
         "price": 350,
         "cost": 0,
-        "qty": 1
+        "qty": 1,
+        "profit": 350
       }
     ],
     "total": 650,
@@ -289,6 +307,8 @@
     "change": 0
   },
   {
+    "status": "Active",
+    "payment": "Cash",
     "id": "f976a333-fa37-4de0-8dc9-189f98ed2799",
     "date": "2026-11-27T19:09:18.290Z",
     "items": [
@@ -297,14 +317,35 @@
         "name": "Youcef RR",
         "price": 250,
         "cost": 150,
+        "qty": 1,
+        "profit": 100
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "deliveryMethod": "Pickup at Store",
+    "received": 250,
+    "change": 0
+  },
+  {
+    "id": "d4bcca4e-de76-484e-8238-32c4aecdc611",
+    "date": "2026-12-11T21:15:53.465Z",
+    "items": [
+      {
+        "id": "6d756bde-08c3-4002-999a-1c508382b500",
+        "name": "pizza viande",
+        "price": 250,
+        "cost": 0,
+        "profit": 250,
         "qty": 1
       }
     ],
     "total": 250,
     "deliveryFee": 0,
-    "status": "Active",
-    "payment": "Cash",
-    "deliveryMethod": "Pickup at Store",
+    "productProfit": 250,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
     "received": 250,
     "change": 0
   }
