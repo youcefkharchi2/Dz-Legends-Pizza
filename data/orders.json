@@ -350,6 +350,8 @@
     "change": 0
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "568904c0-c977-42a3-82d5-f6d01f0e46b8",
     "date": "2026-12-11T21:20:30.925Z",
     "items": [
@@ -365,10 +367,31 @@
     "total": 300,
     "deliveryFee": 50,
     "productProfit": 250,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "received": 300,
+    "change": 0
+  },
+  {
+    "id": "8e96be73-8ec8-41c4-aaa8-3f3e48538013",
+    "date": "2026-12-11T22:32:00.240Z",
+    "items": [
+      {
+        "id": "cbb9887f-0c97-4985-91cd-c2a935d82742",
+        "name": "5555",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 3
+      }
+    ],
+    "total": 750,
+    "deliveryFee": 0,
+    "productProfit": 300,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 750,
     "change": 0
   }
 ]
