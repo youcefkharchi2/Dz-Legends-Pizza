@@ -1,15 +1,5 @@
 [
   {
-    "cost": 0,
-    "available": true,
-    "description": "",
-    "name": "Pizza scalob",
-    "category": "Sans catégorie",
-    "price": 350,
-    "image": "",
-    "id": "d58eaf82-dde3-4bac-b2ea-bbd4ac734a57"
-  },
-  {
     "cost": 150,
     "available": true,
     "description": "",
