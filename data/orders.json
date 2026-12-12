@@ -395,8 +395,31 @@
     "change": 0
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "beb95568-b56c-477a-b3cf-688a87baf84b",
     "date": "2026-12-11T22:34:01.640Z",
+    "items": [
+      {
+        "id": "cbb9887f-0c97-4985-91cd-c2a935d82742",
+        "name": "5555",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "productProfit": 100,
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 250,
+    "change": 0
+  },
+  {
+    "id": "7c625fcd-710c-4cc3-bbd2-db92b3c26312",
+    "date": "2026-12-12T20:29:28.468Z",
     "items": [
       {
         "id": "cbb9887f-0c97-4985-91cd-c2a935d82742",
