@@ -8,5 +8,25 @@
     "available": true,
     "image": "",
     "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0"
+  },
+  {
+    "name": "Sondwitch marini",
+    "category": "Les sondwitch",
+    "price": 250,
+    "cost": 150,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba"
+  },
+  {
+    "name": "Pizza poli aché",
+    "category": "Pizza",
+    "price": 250,
+    "cost": 150,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a"
   }
 ]
