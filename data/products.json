@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "name": "Pizza viande",
+    "category": "Pizza",
+    "price": 300,
+    "cost": 150,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0"
+  }
+]
