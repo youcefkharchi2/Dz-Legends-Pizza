@@ -418,6 +418,8 @@
     "change": 0
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "7c625fcd-710c-4cc3-bbd2-db92b3c26312",
     "date": "2026-12-12T20:29:28.468Z",
     "items": [
@@ -433,11 +435,32 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
     "change": 0
+  },
+  {
+    "id": "97e62ae0-093b-443c-95b0-4b9475e90b4b",
+    "date": "2026-12-14T16:04:46.697Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 350,
+    "deliveryFee": 50,
+    "productProfit": 150,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم خارجاً",
+    "customerPhone": "0558544033",
+    "received": 400,
+    "change": 50
   }
 ]
