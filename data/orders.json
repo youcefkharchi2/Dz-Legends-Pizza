@@ -633,6 +633,8 @@
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "c55a0822-5dea-498c-87f5-d914fe11621f",
     "date": "2026-12-16T12:18:19.313Z",
     "items": [
@@ -648,14 +650,14 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "8d192c8a-db10-4b72-abb3-91c5e1b67790",
     "date": "2026-12-16T12:24:40.900Z",
     "items": [
@@ -671,14 +673,14 @@
     "total": 400,
     "deliveryFee": 0,
     "productProfit": 230,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 400,
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "5fe562b9-6d75-4946-82a6-bbe9cd309221",
     "date": "2026-12-16T12:29:29.372Z",
     "items": [
@@ -702,14 +704,14 @@
     "total": 550,
     "deliveryFee": 0,
     "productProfit": 250,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 550,
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "38a8c3d3-7088-4209-b340-d86355cc421d",
     "date": "2026-12-16T12:33:20.802Z",
     "items": [
@@ -725,11 +727,32 @@
     "total": 400,
     "deliveryFee": 0,
     "productProfit": 215,
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 400,
+    "change": 0
+  },
+  {
+    "id": "cecd316d-6f53-4413-b935-2dc737e75ead",
+    "date": "2026-12-16T13:18:55.621Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "productProfit": 100,
     "status": "نشط",
     "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
-    "received": 400,
+    "received": 250,
     "change": 0
   }
 ]
