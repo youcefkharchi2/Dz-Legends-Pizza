@@ -708,5 +708,28 @@
     "customerPhone": "",
     "received": 550,
     "change": 0
+  },
+  {
+    "id": "38a8c3d3-7088-4209-b340-d86355cc421d",
+    "date": "2026-12-16T12:33:20.802Z",
+    "items": [
+      {
+        "id": "18335982-a14c-44c3-8a16-8d47595e6b08",
+        "name": "Sondwitch marini doublé",
+        "price": 400,
+        "cost": 185,
+        "profit": 215,
+        "qty": 1
+      }
+    ],
+    "total": 400,
+    "deliveryFee": 0,
+    "productProfit": 215,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 400,
+    "change": 0
   }
 ]
