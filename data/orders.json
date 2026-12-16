@@ -579,6 +579,8 @@
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "0e33fab4-fadb-4b54-bbe7-995480cf0fd7",
     "date": "2026-12-16T11:47:06.831Z",
     "items": [
@@ -594,11 +596,40 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 250,
+    "change": 0
+  },
+  {
+    "id": "8dea84cd-4148-420d-9ba2-f1254bcb5ab2",
+    "date": "2026-12-16T12:04:13.230Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 550,
+    "deliveryFee": 0,
+    "productProfit": 250,
     "status": "نشط",
     "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
-    "received": 250,
+    "received": 550,
     "change": 0
   }
 ]
