@@ -602,6 +602,8 @@
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "8dea84cd-4148-420d-9ba2-f1254bcb5ab2",
     "date": "2026-12-16T12:04:13.230Z",
     "items": [
@@ -625,11 +627,32 @@
     "total": 550,
     "deliveryFee": 0,
     "productProfit": 250,
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 550,
+    "change": 0
+  },
+  {
+    "id": "c55a0822-5dea-498c-87f5-d914fe11621f",
+    "date": "2026-12-16T12:18:19.313Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "productProfit": 100,
     "status": "نشط",
     "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
-    "received": 550,
+    "received": 250,
     "change": 0
   }
 ]
