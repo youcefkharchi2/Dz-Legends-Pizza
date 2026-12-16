@@ -510,8 +510,31 @@
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "7e1bd6db-c008-48f5-b8e4-e47cc43ca2f6",
     "date": "2026-12-16T11:39:13.289Z",
+    "items": [
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "productProfit": 100,
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 250,
+    "change": 0
+  },
+  {
+    "id": "2ace59d8-708e-47d8-89a9-7d7e66a0832e",
+    "date": "2026-12-16T11:41:20.482Z",
     "items": [
       {
         "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
