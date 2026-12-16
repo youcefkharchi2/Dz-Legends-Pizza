@@ -48,5 +48,15 @@
     "available": true,
     "image": "",
     "id": "32732b05-2f26-4c22-b515-19db7fb1af48"
+  },
+  {
+    "name": "Pizza marini",
+    "category": "Les sondwitch",
+    "price": 350,
+    "cost": 200,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78"
   }
 ]
