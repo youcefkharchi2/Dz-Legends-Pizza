@@ -654,5 +654,28 @@
     "customerPhone": "",
     "received": 250,
     "change": 0
+  },
+  {
+    "id": "8d192c8a-db10-4b72-abb3-91c5e1b67790",
+    "date": "2026-12-16T12:24:40.900Z",
+    "items": [
+      {
+        "id": "32732b05-2f26-4c22-b515-19db7fb1af48",
+        "name": "Pizza kofar",
+        "price": 400,
+        "cost": 170,
+        "profit": 230,
+        "qty": 1
+      }
+    ],
+    "total": 400,
+    "deliveryFee": 0,
+    "productProfit": 230,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 400,
+    "change": 0
   }
 ]
