@@ -58,5 +58,15 @@
     "available": true,
     "image": "",
     "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78"
+  },
+  {
+    "name": "Sondwitch marini doublé",
+    "category": "Les sondwitch",
+    "price": 400,
+    "cost": 185,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "18335982-a14c-44c3-8a16-8d47595e6b08"
   }
 ]
