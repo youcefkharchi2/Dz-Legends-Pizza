@@ -383,14 +383,15 @@
   function ordersTable(filter) {
     const list = state.orders.slice().reverse().filter(o => !filter || o.status === filter);
     return table(list.map(o => [
+      "#" + esc(o.ticketNumber != null ? String(o.ticketNumber) : String(o.id).slice(0, 8).toUpperCase()),
       new Date(o.date).toLocaleString(language === "ar" ? "ar-DZ" : "fr-DZ"),
-      o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(", "),
+      o.items.map(i => `${esc(i.name)} x${i.qty}`).join(", "),
       money(o.total),
-      `<span class="tag ${o.status !== "Terminée" ? "red" : ""}">${esc(o.status)}</span>`,
-      esc(o.deliveryMethod || o.orderType || "—"),
+      `<span class="tag ${o.status === "Annulée" ? "red" : ""}">${esc(o.status)}</span>`,
+      esc(o.deliveryMethod || o.orderType || "-"),
       money(o.deliveryFee || 0),
-      `<button class="btn" data-details="${o.id}">${t("details")}</button> <button class="btn" data-print="${o.id}">${t("print")}</button> ${o.status === "Terminée" ? `<button class="btn danger" data-cancel="${o.id}">${t("cancelOrder")}</button>` : ""}`
-    ]), [t("date"), t("itemField"), t("total"), t("status"), t("deliveryMethod"), t("deliveryFee"), t("actions")]);
+      `<button class="btn" data-details="${o.id}">${t("details")}</button> <button class="btn" data-print="${o.id}">${t("print")}</button> ${o.status !== "Annulée" ? `<button class="btn danger" data-cancel="${o.id}">${t("cancelOrder")}</button>` : ""}`
+    ]), ["Ticket", t("date"), t("itemField"), t("total"), t("status"), t("deliveryMethod"), t("deliveryFee"), t("actions")]);
   }
   function orderDetails(o) {
     if (!o) return;
@@ -400,7 +401,7 @@
     const deliveryFee = Number(o.deliveryFee || 0);
     const payable = Number(o.total ?? subtotal + deliveryFee);
     const body = `<div class="detail-grid">` +
-      `<div><span>${t("orders")}</span><strong>#${esc(String(o.id).slice(0, 8).toUpperCase())}</strong></div>` +
+      `<div><span>${t("orders")}</span><strong>#${esc(o.ticketNumber != null ? String(o.ticketNumber) : String(o.id).slice(0, 8).toUpperCase())}</strong></div>` +
       `<div><span>${t("date")}</span><strong>${new Date(o.date).toLocaleString(language === "ar" ? "ar-DZ" : "fr-DZ")}</strong></div>` +
       `<div><span>${t("status")}</span><strong>${esc(o.status)}</strong></div>` +
       `<div><span>${t("payment")}</span><strong>${esc(o.payment || t("cash"))}</strong></div>` +
@@ -502,7 +503,11 @@
           <button class="btn danger" id="run-reset" type="button">Procéder à la réinitialisation</button>
         </div>
         <p class="muted" style="margin-top:10px">Réservé aux administrateurs autorisés. Seul le Super Administrateur peut effectuer une réinitialisation complète de tout l'historique.</p>
-      </div>${superBlock}`;
+      </div>
+      ${isSuperAdmin() ? `<div class="panel" style="margin-top:18px"><h2>Numérotation des tickets</h2><p class="muted">Le prochain ticket utilisera le numéro suivant. La réinitialisation ne supprime aucune commande ni aucune donnée.</p>
+        <div class="actions" style="margin-top:10px"><button class="btn danger" id="reset-ticket-number" type="button">Réinitialiser la numérotation des tickets</button></div>
+        <p class="muted" id="ticket-next-info" style="margin-top:10px"></p>
+      </div>` : ""}${superBlock}`;
   }
   function render() { const content = document.getElementById("content"); content.innerHTML = page === "dashboard" ? dashboard() : page === "pos" ? pos() : page === "products" ? products() : page === "categories" ? categories() : page === "orders" ? orders() : page === "expenses" ? expenses() : page === "reports" ? reports() : page === "deliveryFee" ? deliveryFeeSettings() : page === "employees" ? employees() : settings(); bind(); }
   function bind() {
@@ -554,6 +559,42 @@
     document.getElementById("export")?.addEventListener("click", exportData);
     document.getElementById("import")?.addEventListener("change", importData);
     document.getElementById("refresh")?.addEventListener("click", async () => { try { await refreshFromServer(true); } catch (error) { fail(error.message); showConnectionError(error.message); } });
+
+    const resetTicketBtn = document.getElementById("reset-ticket-number");
+    const ticketNextInfo = document.getElementById("ticket-next-info");
+    if (ticketNextInfo) {
+      const maxExisting = (state.orders || []).reduce((m,o)=>{ const n=Number(o&&o.ticketNumber); return Number.isInteger(n)&&n>m?n:m; },0);
+      const next = Number(state.settings?.nextTicketNumber) || (maxExisting + 1) || 1;
+      ticketNextInfo.textContent = "Prochain numéro de ticket : #" + next;
+    }
+    if (resetTicketBtn) resetTicketBtn.onclick = async () => {
+      const ok1 = confirm("Réinitialiser la numérotation des tickets ?\n\nLe prochain nouveau ticket recommencera au numéro 1.\nLes tickets/commandes existants ne seront pas supprimés ni modifiés.");
+      if (!ok1) return;
+      const typed = prompt('Deuxième confirmation : tapez RESET TICKETS pour réinitialiser la numérotation.');
+      if (typed !== "RESET TICKETS") { if (typed !== null) fail("Confirmation invalide. Réinitialisation annulée."); return; }
+      resetTicketBtn.disabled = true;
+      try {
+        const res = await fetch(API_BASE + "/api/ticket-number/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmText: "RESET TICKETS" })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.ok) throw new Error(payload.error || "Échec de la réinitialisation.");
+        state.settings.nextTicketNumber = payload.nextTicketNumber || 1;
+        if (payload.adjustedBecauseExisting) {
+          toast("Numérotation réinitialisée. Le prochain ticket sera #" + state.settings.nextTicketNumber + " (certains numéros existaient déjà).");
+        } else {
+          toast("Numérotation des tickets réinitialisée. Le prochain ticket sera #1.");
+        }
+        render();
+      } catch (err) {
+        console.error(err);
+        fail(err.message || "Échec de la réinitialisation.");
+      } finally {
+        resetTicketBtn.disabled = false;
+      }
+    };
     document.getElementById("export-report")?.addEventListener("click", exportReport);
     const sf = document.getElementById("settings-form"); if (sf) sf.onsubmit = async e => { e.preventDefault(); const image = await readImage(sf.querySelector("[name=logo]")); if (image === false) return fail(t("invalidLogo")); const f = new FormData(sf), nextLogo = image || state.settings.logo; let icons = { favicon32: state.settings.favicon32, favicon64: state.settings.favicon64 }; if (image) { try { icons = await faviconSet(image); } catch { return fail(t("faviconError")); } } state.settings = { ...state.settings, name: String(f.get("name")).trim(), address: String(f.get("address") || "").trim(), phone: String(f.get("phone") || "").trim(), logo: nextLogo, ...icons }; safeSave(() => { setFavicon(state.settings.favicon64 || state.settings.logo); layout(); toast(image ? t("logoSaved") : t("settingsSaved")); }, "settings"); };
     const ff = document.getElementById("delivery-fee-form");
@@ -601,25 +642,33 @@
       saleSubmitting = true;
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
-      state.orders.push(order);
+      let savedOrder = null;
       try {
-        await safeSave(() => {
-          saved = true;
-          cart = [];
-          page = "orders";
-          layout();
-          openModal(t("saleCompleted"), `<div class="sale-done"><div class="sale-done-icon">✓</div><div class="sale-done-id">#${esc(String(order.id).slice(0, 8).toUpperCase())}</div><div class="sale-done-total">${money(order.total)}</div><div class="sale-done-change">${t("change")} : ${money(order.change)}</div><p class="muted">${esc(t("saleDoneHint"))}</p></div>`, () => { Promise.resolve(printOrder(order)).catch(err => { console.error(err); fail("Impression impossible."); }); }, t("printTicket"));
-          document.getElementById("modal-backdrop")?.querySelector(".modal")?.classList.add("modal-compact");
-        }, "orders");
+        const res = await fetch(API_BASE + "/api/orders/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.ok || !payload.order) {
+          throw new Error(payload.error || "Échec lors de l'enregistrement de la commande.");
+        }
+        savedOrder = payload.order;
+        state.orders = [savedOrder, ...(state.orders || []).filter(o => o && o.id !== savedOrder.id)];
+        if (payload.nextTicketNumber && state.settings) state.settings.nextTicketNumber = payload.nextTicketNumber;
+        saved = true;
+        cart = [];
+        page = "orders";
+        layout();
+        openModal(t("saleCompleted"), `<div class="sale-done"><div class="sale-done-icon">✓</div><div class="sale-done-id">Ticket #${esc(String(savedOrder.ticketNumber ?? String(savedOrder.id).slice(0, 8).toUpperCase()))}</div><div class="sale-done-total">${money(savedOrder.total)}</div><div class="sale-done-change">${t("change")} : ${money(savedOrder.change)}</div><p class="muted">${esc(t("saleDoneHint"))}</p></div>`, () => { Promise.resolve(printOrder(savedOrder)).catch(err => { console.error(err); fail("Impression impossible."); }); }, t("printTicket"));
+        document.getElementById("modal-backdrop")?.querySelector(".modal")?.classList.add("modal-compact");
       } catch (_) {
         if (!saved) {
-          // Save failed: remove optimistic order and restore cart (no print, no phantom order)
-          state.orders = (state.orders || []).filter(o => o && o.id !== order.id);
           cart = cartBackup;
           render();
           openPayment();
+          fail((_ && _.message) || "Échec lors de l'enregistrement de la commande.");
         } else {
-          // Save succeeded but post-save UI failed; keep saved order/cart cleared
           fail("La vente est enregistrée, mais l'affichage a rencontré une erreur.");
         }
         return false;
@@ -733,7 +782,7 @@
     const subtotal = o.items.reduce(function(a, i) { return a + Number(i.price) * Number(i.qty); }, 0);
     const deliveryFee = Number(o.deliveryFee || 0);
     const finalTotal = Number(o.total ?? subtotal + deliveryFee);
-    const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket ' + esc(String(o.id).slice(0, 8)) + '</title>' +
+    const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket #' + esc(o.ticketNumber != null ? String(o.ticketNumber) : String(o.id).slice(0, 8)) + '</title>' +
       '<style>@page{size:80mm auto;margin:4mm}body{width:72mm;margin:0 auto;font-family:"Roboto Slab",Georgia,serif;color:#111;background:#fff;font-size:12px;line-height:1.35}' +
       'header{text-align:center;padding:10px 0 12px;border-bottom:2px solid #111}.ticket-logo{display:block;width:auto;height:auto;max-width:36mm;max-height:24mm;margin:0 auto 8px;object-fit:contain;border:0;border-radius:50%;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '.brand-name{font-size:20px;font-weight:700;letter-spacing:.04em}.brand-sub{font-size:11px;color:#555}.info{padding:10px 0;border-bottom:1px dashed #999}.info div{display:flex;justify-content:space-between;gap:8px;margin:3px 0}' +
@@ -744,7 +793,7 @@
       '.barcode{margin:8px auto 0;width:100%;height:28px;background:repeating-linear-gradient(90deg,#111 0,#111 2px,#fff 2px,#fff 4px);opacity:.75}.ticket-logo-footer{display:flex;justify-content:center;margin:10px 0 2px;line-height:0;background:#fff}.ticket-logo-circle{display:block;width:52px;height:52px;max-width:52px;max-height:52px;border-radius:50%;object-fit:contain;border:0;background:#fff;box-shadow:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{margin-top:12px;text-align:center}' +
       '@media print{.no-print{display:none}body{width:72mm}.ticket-logo,.ticket-logo-circle{border-radius:50%!important;background:#fff!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media (max-width:60mm){body{width:54mm;font-size:11px}.ticket-logo{max-width:28mm;max-height:20mm}.ticket-logo-circle{width:48px;height:48px;max-width:48px;max-height:48px}.brand-name{font-size:17px}}</style></head>' +
       '<body><header>' + ticketLogo(circularLogoSrc) + '<div class="brand-name">DZ LEGENDS PIZZA</div><div class="brand-sub">' + esc(state.settings.address || "Pizzeria") + '</div><div class="brand-sub">' + esc(state.settings.phone || "") + '</div></header>' +
-      '<section class="info"><div><span class="label">' + t("orders") + '</span><span class="value">#' + esc(String(o.id).slice(0, 8).toUpperCase()) + '</span></div>' +
+      '<section class="info"><div><span class="label">' + t("orders") + '</span><span class="value">#' + esc(o.ticketNumber != null ? String(o.ticketNumber) : String(o.id).slice(0, 8).toUpperCase()) + '</span></div>' +
       '<div><span class="label">' + t("date") + '</span><span class="value">' + new Date(o.date).toLocaleString("fr-DZ") + '</span></div>' +
       '<div><span class="label">' + t("payment") + '</span><span class="value">' + esc(o.payment || t("cash")) + '</span></div></section>' +
       '<section class="customer"><h3>Client</h3><div class="info"><div><span class="label">Nom</span><span class="value">' + esc(o.customerName || "—") + '</span></div>' +
@@ -896,7 +945,7 @@
       type: "dz-legends-pizza-backup",
       version: 1,
       exportedAt: new Date().toISOString(),
-      exportedBy: currentUser() ? { id: currentUser().id, name: currentUser().name, role: currentUser().role } : null,
+      exportedBy: currentUser ? { id: currentUser.id, name: currentUser.name, role: currentUser.role } : null,
       data: JSON.parse(JSON.stringify(state))
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });

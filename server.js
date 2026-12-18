@@ -161,6 +161,13 @@ async function githubPutFile(filePath, data, message, attempt = 0) {
   }
 }
 
+async function saveSectionFiles(sections) {
+  for (const key of Object.keys(sections || {})) {
+    if (!DATA_FILES[key]) continue;
+    await githubPutFile(DATA_FILES[key], sections[key], "Update " + key + " via DZ Legends Pizza");
+  }
+}
+
 async function readCentralState() {
   requireToken();
   const entries = Object.entries(DATA_FILES);
@@ -411,7 +418,7 @@ app.post("/api/reset-data", async (req, res) => {
     audit.unshift({
       id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
       at: new Date().toISOString(),
-      by: { id: currentUser.id, name: currentUser.name, username: currentUser.username, role: currentUser.role },
+      by: { id: "__local_owner__", name: "DZ Legends", username: "local", role: "Super Admin" },
       scope, categories, dateFrom: body.dateFrom || "", dateTo: body.dateTo || "", month: body.month || "", today: body.today || "",
       summary
     });
@@ -496,6 +503,108 @@ app.put("/api/state", async (req, res) => {
   } catch (error) {
     console.error("PUT /api/state failed:", error.message);
     return res.status(502).json({ ok: false, error: error.message });
+  }
+});
+
+// ---- Ticket numbering (central, persistent) ----
+let ticketQueue = Promise.resolve();
+function withTicketLock(fn){ const run = ticketQueue.then(fn, fn); ticketQueue = run.catch(()=>{}); return run; }
+function normalizeTicketNumber(v){ const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; }
+function nextTicketFromState(state){
+  const settings = state && typeof state.settings === 'object' && state.settings ? state.settings : {};
+  const orders = Array.isArray(state?.orders) ? state.orders : [];
+  const used = new Set();
+  for(const o of orders){ const n = normalizeTicketNumber(o?.ticketNumber); if(n) used.add(n); }
+  let candidate = normalizeTicketNumber(settings.nextTicketNumber) || 1;
+  if (candidate < 1) candidate = 1;
+  while (used.has(candidate)) candidate++;
+  return candidate;
+}
+function normalizeIncomingOrder(raw){
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid order payload');
+  const o = { ...raw };
+  if(!o.id) o.id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+  // never trust client ticketNumber
+  delete o.ticketNumber;
+  if(!Array.isArray(o.items)) o.items = [];
+  o.items = o.items.map(it => ({ ...(it && typeof it==='object'?it:{}), qty: Math.max(1, Number(it?.qty||1)), price: Number(it?.price||0), cost: Number(it?.cost||0) }));
+  o.total = Number(o.total || 0);
+  o.deliveryFee = Number(o.deliveryFee || 0);
+  o.productProfit = Number(o.productProfit || 0);
+  o.status = String(o.status || 'Actif');
+  o.date = o.date ? String(o.date) : new Date().toISOString();
+  o.customerPhone = String(o.customerPhone || '').trim();
+  return o;
+}
+
+app.post('/api/orders/create', async (req, res) => {
+  try {
+    requireToken();
+    const incoming = normalizeIncomingOrder(req.body?.order ?? req.body);
+    const result = await withTicketLock(async () => {
+      const state = await readCentralState();
+      const orders = Array.isArray(state.orders) ? state.orders.slice() : [];
+      // idempotency / duplicate submission guard
+      const existing = orders.find(o => o && o.id === incoming.id);
+      if (existing) {
+        return { order: existing, created: false, nextTicketNumber: nextTicketFromState(state) };
+      }
+      const ticketNumber = nextTicketFromState(state);
+      const order = { ...incoming, ticketNumber };
+      // validate order as part of orders section
+      const nextOrders = [order, ...orders];
+      validateSection('orders', nextOrders);
+      const settings = state && typeof state.settings === 'object' && state.settings ? { ...state.settings } : {};
+      settings.nextTicketNumber = ticketNumber + 1;
+      validateSection('settings', settings);
+
+      await saveSectionFiles({ orders: nextOrders, settings });
+      if (stateCache) {
+        stateCache = { ...(stateCache || {}), orders: nextOrders, settings };
+      } else {
+        stateCache = { ...state, orders: nextOrders, settings };
+      }
+      cacheTime = Date.now();
+      lastGithubError = null;
+      return { order, created: true, nextTicketNumber: settings.nextTicketNumber };
+    });
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error('POST /api/orders/create failed:', error.message);
+    return res.status(400).json({ ok: false, error: error.message || 'Unable to create order' });
+  }
+});
+
+app.post('/api/ticket-number/reset', async (req, res) => {
+  try {
+    requireToken();
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const confirmText = String(body.confirmText || '').trim();
+    // double-confirm: require explicit confirmation phrase
+    if (confirmText !== 'RESET TICKETS') {
+      return res.status(400).json({ ok: false, error: 'Confirmation invalide. Tapez RESET TICKETS.' });
+    }
+    const result = await withTicketLock(async () => {
+      const state = await readCentralState();
+      const settings = state && typeof state.settings === 'object' && state.settings ? { ...state.settings } : {};
+      const orders = Array.isArray(state?.orders) ? state.orders : [];
+      const used = new Set();
+      for(const o of orders){ const n = normalizeTicketNumber(o?.ticketNumber); if(n) used.add(n); }
+      let next = 1;
+      while (used.has(next)) next++;
+      settings.nextTicketNumber = next;
+      validateSection('settings', settings);
+      await saveSectionFiles({ settings });
+      if (stateCache) stateCache = { ...(stateCache || {}), settings };
+      else stateCache = { ...state, settings };
+      cacheTime = Date.now();
+      lastGithubError = null;
+      return { nextTicketNumber: next, requested: 1, adjustedBecauseExisting: next !== 1 };
+    });
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error('POST /api/ticket-number/reset failed:', error.message);
+    return res.status(400).json({ ok: false, error: error.message || 'Unable to reset ticket number' });
   }
 });
 
