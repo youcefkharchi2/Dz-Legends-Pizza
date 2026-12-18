@@ -733,6 +733,8 @@
     "change": 0
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "cecd316d-6f53-4413-b935-2dc737e75ead",
     "date": "2026-12-16T13:18:55.621Z",
     "items": [
@@ -748,11 +750,40 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
+    "change": 0
+  },
+  {
+    "id": "f8af98aa-15eb-44ea-8bb9-413b1a21379d",
+    "date": "2026-12-18T10:41:36.364Z",
+    "items": [
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      },
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 550,
+    "deliveryFee": 0,
+    "productProfit": 250,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 550,
     "change": 0
   }
 ]
