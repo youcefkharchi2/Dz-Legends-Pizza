@@ -509,8 +509,22 @@
     document.querySelectorAll("[data-product]").forEach(x => x.onclick = () => { const p = state.products.find(y => y.id === x.dataset.product); if (!p) return; if (!p.available) return fail(t("unavailableProduct")); const old = cart.find(i => i.id === p.id); old ? old.qty++ : cart.push({ ...p, qty: 1 }); render(); });
     document.querySelectorAll("[data-remove]").forEach(x => x.onclick = () => { cart.splice(Number(x.dataset.remove), 1); render(); });
     document.querySelectorAll("[data-qty]").forEach(x => x.onclick = () => { const i = Number(x.dataset.qty); cart[i].qty = Math.max(1, cart[i].qty + Number(x.dataset.delta)); render(); });
-    const updatePos = () => { const q = (document.getElementById("pos-search")?.value || "").toLowerCase(), c = document.getElementById("pos-category")?.value || ""; document.getElementById("pos-products").innerHTML = productsHTML(state.products.filter(p => p.available && p.name.toLowerCase().includes(q) && (!c || p.category === c))); };
-    document.getElementById("pos-search")?.addEventListener("input", updatePos); document.getElementById("pos-category")?.addEventListener("change", updatePos);
+    const bindPosProducts = () => {
+      document.querySelectorAll("#pos-products [data-product]").forEach(x => x.onclick = () => {
+        const p = state.products.find(y => y.id === x.dataset.product);
+        if (!p) return;
+        if (!p.available) return fail(t("unavailableProduct"));
+        const old = cart.find(i => i.id === p.id);
+        if (old) old.qty++; else cart.push({ ...p, qty: 1 });
+        render();
+      });
+    };
+    const updatePos = () => {
+      const q = (document.getElementById("pos-search")?.value || "").toLowerCase();
+      const c = document.getElementById("pos-category")?.value || "";
+      document.getElementById("pos-products").innerHTML = productsHTML(state.products.filter(p => p.available && p.name.toLowerCase().includes(q) && (!c || p.category === c)));
+      bindPosProducts();
+    };    document.getElementById("pos-search")?.addEventListener("input", updatePos); document.getElementById("pos-category")?.addEventListener("change", updatePos);
     document.getElementById("pay")?.addEventListener("click", () => { if (!cart.length) return fail(t("emptyCartMessage")); openPayment(); });
     document.getElementById("add-product")?.addEventListener("click", () => productModal());
     document.querySelectorAll("[data-edit-product]").forEach(x => x.onclick = () => productModal(state.products.find(p => p.id === x.dataset.editProduct)));
@@ -594,8 +608,7 @@
           cart = [];
           page = "orders";
           layout();
-          try { printOrder(order); } catch (err) { fail((err && err.message) || "Echec lors de l'impression."); }
-          openModal(t("saleCompleted"), `<div class="sale-done"><div class="sale-done-icon">✓</div><div class="sale-done-id">#${esc(String(order.id).slice(0, 8).toUpperCase())}</div><div class="sale-done-total">${money(order.total)}</div><div class="sale-done-change">${t("change")} : ${money(order.change)}</div><p class="muted">${esc(t("saleDoneHint"))}</p></div>`, () => { printOrder(order); }, t("printTicket"));
+          openModal(t("saleCompleted"), `<div class="sale-done"><div class="sale-done-icon">✓</div><div class="sale-done-id">#${esc(String(order.id).slice(0, 8).toUpperCase())}</div><div class="sale-done-total">${money(order.total)}</div><div class="sale-done-change">${t("change")} : ${money(order.change)}</div><p class="muted">${esc(t("saleDoneHint"))}</p></div>`, () => { Promise.resolve(printOrder(order)).catch(err => { console.error(err); fail("Impression impossible."); }); }, t("printTicket"));
           document.getElementById("modal-backdrop")?.querySelector(".modal")?.classList.add("modal-compact");
         }, "orders");
       } catch (_) {
@@ -710,10 +723,12 @@
 
   async function printOrder(o) {
     if (!o) return;
-    const w = window.open("", "_blank", "width=420,height=650");
-    if (!w) return fail(t("browserBlocks"));
-    const logoSrc = await receiptLogoSrc();
-    const circularLogoSrc = await circularTicketLogoSrc(logoSrc);
+    let w = null;
+    try {
+      w = window.open("", "_blank", "width=420,height=650");
+      if (!w) { fail(t("browserBlocks")); return; }
+      const logoSrc = await receiptLogoSrc();
+      const circularLogoSrc = await circularTicketLogoSrc(logoSrc);
     const items = o.items.map(function(i) { return "<tr><td class=\"name\">" + esc(i.name) + "</td><td class=\"qty\">" + i.qty + "</td><td class=\"price\">" + money(i.price) + "</td><td class=\"total\">" + money(i.price * i.qty) + "</td></tr>"; }).join("");
     const subtotal = o.items.reduce(function(a, i) { return a + Number(i.price) * Number(i.qty); }, 0);
     const deliveryFee = Number(o.deliveryFee || 0);
@@ -744,6 +759,11 @@
       '<script>(function(){var a=document.getElementById("ticket-logo"),b=document.getElementById("ticket-footer-logo"),printed=false;function ready(i){return !i||(i.complete&&i.naturalWidth>0)}function go(){if(printed)return;printed=true;window.print()}function check(){if(ready(a)&&ready(b))go()}[a,b].forEach(function(i){if(!i)return;i.addEventListener("load",check,{once:true});i.addEventListener("error",function(){i.style.visibility="hidden";check()},{once:true})});check();setTimeout(go,4000)})();<\/script></body></html>';
     w.document.write(html);
     w.document.close();
+    } catch (err) {
+      console.error('printOrder failed:', err);
+      try { if (w && !w.closed) w.close(); } catch {}
+      fail("Impression impossible.");
+    }
   }
   function exportData() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `dz-legends-sauvegarde-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(t("backupExported")); }
   function importData(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const incoming = JSON.parse(reader.result); if (!incoming.products || !incoming.orders || !incoming.categories) throw new Error(); confirmModal(t("confirmImport"), t("replaceCurrent"), () => { state = migrate(incoming); safeSave(() => { layout(); toast(t("imported")); }, "products", "categories", "orders", "expenses", "employees", "settings"); }); } catch { fail(t("invalidBackupFile")); } }; reader.readAsText(file); e.target.value = ""; }
