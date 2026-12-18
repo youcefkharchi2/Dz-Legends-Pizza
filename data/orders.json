@@ -1,5 +1,37 @@
 [
   {
+    "id": "6efd67a8-b0f4-48c7-ae04-383379f86b41",
+    "date": "2026-12-18T11:27:29.610Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 550,
+    "deliveryFee": 0,
+    "productProfit": 250,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 550,
+    "change": 0,
+    "ticketNumber": 1
+  },
+  {
     "status": "Actif",
     "payment": "رسم خريطة",
     "id": "110f54c9-1c69-4dad-ab9c-e87bf8ed9cf1",
