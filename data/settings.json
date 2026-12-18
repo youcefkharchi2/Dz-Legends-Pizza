@@ -24,5 +24,44 @@
       "nav": "#171c1d"
     },
     "buttonPermissions": {}
-  }
+  },
+  "dataAudit": [
+    {
+      "id": "5dbd82bf-1625-4eeb-871a-b07bbf04a9bd",
+      "at": "2026-12-18T11:26:56.103Z",
+      "by": {
+        "id": "__local_owner__",
+        "name": "DZ Legends",
+        "username": "local",
+        "role": "Super Admin"
+      },
+      "scope": "today",
+      "categories": [
+        "orders",
+        "expenses",
+        "employeePayments"
+      ],
+      "dateFrom": "2026-12-18",
+      "dateTo": "2026-12-18",
+      "month": "2026-12",
+      "today": "2026-12-18",
+      "summary": {
+        "orders": {
+          "before": 32,
+          "deleted": 0,
+          "after": 32
+        },
+        "expenses": {
+          "before": 0,
+          "deleted": 0,
+          "after": 0
+        },
+        "employeePayments": {
+          "before": 0,
+          "deleted": 0,
+          "after": 0
+        }
+      }
+    }
+  ]
 }
