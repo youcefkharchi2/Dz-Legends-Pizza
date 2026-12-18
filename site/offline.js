@@ -90,11 +90,7 @@
     const response = await fetch(API_BASE + "/api/state", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ sections, version: state.version }) });
     const payload = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      setSessionToken("");
-      currentUser = null;
-      const msg = "Session expirée. Reconnectez-vous.";
-      showLogin(msg);
-      throw new Error(msg);
+      throw new Error(payload.error || "Requête non autorisée (401).");
     }
     if (response.status === 403) throw new Error(payload.error || "Action non autorisée.");
     if (!response.ok || !payload.ok) throw new Error(payload.error || "Échec de l'enregistrement (" + response.status + ")");
@@ -177,7 +173,7 @@
     } catch {}
   }
   function setupNeeded() { const employees = Array.isArray(state.employees) ? state.employees : []; const admin = employees.find(e => isAdmin(e) && e.active !== false) || employees.find(e => e.active !== false) || employees[0] || null; return !admin; }
-  async function logout() { try { await apiLogout(); } catch {} setSessionToken(""); currentUser = null; page = "dashboard"; location.hash = ""; if (ENABLE_LOGIN) return showLogin(); const admin = state.employees.find(e => isAdmin(e) && e.active !== false) || state.employees.find(e => e.active !== false) || state.employees[0] || null; currentUser = admin; layout(); }
+  async function logout() { /* Login removed by explicit owner request. */ return; }
   function showConnectionError(message) { document.getElementById("app").innerHTML = `<main class="auth-page"><div class="auth-card"><div class="auth-card-logo"><img src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></div><h1>Connexion au serveur impossible</h1><p class="auth-subtitle">${esc(message || "Le serveur est inaccessible. Vérifiez votre connexion internet.")}</p><button class="btn primary auth-submit" onclick="location.reload()">Réessayer</button></div></main>`; }
   function toast(message, type = "ok") {
     let el = document.getElementById("toast");
@@ -246,12 +242,21 @@
     nav.addEventListener("keydown", resumeSnap);
   }
   function layout() {
-    const freshUser = state.employees.find(e => e.id === currentUser?.id);
-    if (!freshUser || freshUser.active === false) return logout();
-    currentUser = freshUser;
-    const allowed = pages.filter(p => canPage(p));
-    if (!allowed.length) return logout();
-    if (!canPage(page)) page = allowed[0];
+    // Login removed: keep unrestricted access.
+    if (!currentUser || currentUser.id !== "__local_owner__") {
+      currentUser = {
+        id: "__local_owner__",
+        name: "DZ Legends",
+        username: "local",
+        role: SUPER_ADMIN_ROLE,
+        active: true,
+        permissions: pages.slice(),
+        actions: { view: true, add: true, edit: true, delete: true, completeSales: true, cancelOrders: true, financial: true }
+      };
+    }
+    let allowed = pages.filter(p => canPage(p));
+    if (!allowed.length) allowed = pages.slice();
+    if (!allowed.includes(page)) page = allowed[0] || "dashboard";
     const labelsMap = labels();
     const app = document.getElementById("app");
     const previousNav = app.querySelector(".nav");
@@ -265,7 +270,7 @@
     document.documentElement.dir = willRTL ? "rtl" : "ltr";
 
     const navHTML = allowed.map(p => `<button class="${page === p ? "active" : ""}" data-page="${p}">${labelsMap[p]}</button>`).join("");
-    const topHTML = `<header class="top"><div><h1>${labelsMap[page]}</h1><p>${page === "dashboard" ? t("welcome") : t("local")}</p></div><div class="actions">${languageSwitcher()}<button class="btn" id="theme">${(state.settings.theme || "dark") === "dark" ? t("themeLight") : t("themeDark")}</button><button class="profile-trigger" id="profile-trigger"><span class="avatar">${esc((currentUser.name || "?")[0].toUpperCase())}</span><span>${esc(currentUser.name)}<small>${esc(currentUser.role)}</small></span>⌄</button><button class="btn primary" id="quick">＋ ${t("quick")}</button></div><div class="profile-menu" id="profile-menu"><strong>${esc(currentUser.name)}</strong><span>${esc(currentUser.username || "")}</span><button id="logout">${t("logout")}</button></div></header>`;
+    const topHTML = `<header class="top"><div><h1>${labelsMap[page]}</h1><p>${page === "dashboard" ? t("welcome") : t("local")}</p></div><div class="actions">${languageSwitcher()}<button class="btn" id="theme">${(state.settings.theme || "dark") === "dark" ? t("themeLight") : t("themeDark")}</button><button class="profile-trigger" id="profile-trigger"><span class="avatar">${esc((currentUser.name || "?")[0].toUpperCase())}</span><span>${esc(currentUser.name)}<small>${esc(currentUser.role)}</small></span>⌄</button><button class="btn primary" id="quick">＋ ${t("quick")}</button></div><div class="profile-menu" id="profile-menu"><strong>${esc(currentUser.name)}</strong><span>Accès direct</span></div></header>`;
 
     if (!app.querySelector(".shell") || !previousNav) {
       app.innerHTML = `<div class="ambient-bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="shell"><aside class="side"><div class="brand"><span class="brand-mark">${brandMark()}</span><span class="brand-name">DZ LEGENDS PIZZA</span><small>${t("subtitle")}</small></div><nav class="nav">${navHTML}</nav><div class="side-note" id="sync-status"><span id="sync-label">Chargement...</span></div></aside><main class="main"><div class="mobile-top"><span class="mobile-logo"><img class="mobile-logo-img" src="${esc(STORE_LOGO_URL)}" alt="DZ Legends Pizza"></span><span class="mobile-brand">DZ LEGENDS PIZZA</span><span id="sync-label-mobile" class="sync-pill">Connexion…</span></div>${topHTML}<button class="mobile-cart-fab" id="mobile-cart" hidden title="${t("cart")}">🛒<span id="mobile-cart-count">0</span></button><section id="content"></section></main></div>`;
@@ -307,7 +312,7 @@
     document.getElementById("theme").onclick = () => { state.settings.theme = (state.settings.theme || "dark") === "dark" ? "light" : "dark"; safeSave(layout, "settings"); };
     document.getElementById("quick").onclick = () => { if (!canPage("pos")) return fail(t("noAccessPos")); page = "pos"; layout(); };
     document.getElementById("profile-trigger").onclick = () => document.getElementById("profile-menu").classList.toggle("open");
-    document.getElementById("logout").onclick = logout;
+    const logoutBtn = document.getElementById("logout"); if (logoutBtn) logoutBtn.onclick = () => {};
     const cartButton = document.getElementById("mobile-cart");
     if (cartButton) cartButton.onclick = () => { if (page !== "pos") { page = "pos"; location.hash = "#/pos"; layout(); } document.getElementById("cart")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
     try { render(); } catch (error) { console.error("RENDER FAILED:", error); document.getElementById("content").innerHTML = `<div class="panel"><h2>${t("noData")}</h2><p class="muted">${esc(error.message || "Erreur d’affichage")}</p></div>`; }
@@ -965,11 +970,7 @@
             });
             const out = await res.json().catch(() => ({}));
             if (res.status === 401) {
-              setSessionToken("");
-              currentUser = null;
-              const msg = out.error || "Session expirée. Reconnectez-vous.";
-              showLogin(msg);
-              throw new Error(msg);
+              throw new Error(out.error || "Requête non autorisée (401).");
             }
             if (res.status === 403) throw new Error(out.error || "Action non autorisée.");
             if (!res.ok || out.ok === false) throw new Error(out.error || "Échec de la réinitialisation.");
@@ -1130,11 +1131,16 @@
   async function refreshFromServer(announce = false) {
     const next = await load();
     state = next;
-    currentUser = null;
-    if (ENABLE_LOGIN) return setupNeeded() ? showSetup() : showLogin();
-    const admin = state.employees.find(e => isAdmin(e) && e.active !== false) || state.employees.find(e => e.active !== false);
-    if (!admin) throw new Error("Aucun utilisateur actif n’est disponible sur le serveur central.");
-    setSession(admin);
+    // Login removed: always use unrestricted local app access.
+    currentUser = {
+      id: "__local_owner__",
+      name: "DZ Legends",
+      username: "local",
+      role: SUPER_ADMIN_ROLE,
+      active: true,
+      permissions: pages.slice(),
+      actions: { view: true, add: true, edit: true, delete: true, completeSales: true, cancelOrders: true, financial: true }
+    };
     page = routePage() || "dashboard";
     layout();
     updateSyncStatus();

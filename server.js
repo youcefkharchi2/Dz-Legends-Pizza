@@ -303,48 +303,23 @@ app.get("/api/health", (_req, res) => {
     owner: GITHUB_OWNER,
     repo: GITHUB_REPO,
     branch: GITHUB_BRANCH,
-    authRequired: process.env.REQUIRE_AUTH !== "false",
+    authRequired: false,
     lastSyncAt: lastGithubSuccess,
     lastError: lastGithubError
   });
 });
 
-app.post("/api/login", async (req, res) => {
-  try {
-    const username = String(req.body?.username || "").trim().toLowerCase();
-    const password = String(req.body?.password || "");
-    if (!username || !password) return res.status(400).json({ ok: false, error: "Missing credentials" });
-    const users = await loadUsers();
-    const user = users.find(u => String(u.username || "").trim().toLowerCase() === username && u.active !== false);
-    if (!user || !user.passwordHash || !user.passwordSalt) return res.status(401).json({ ok: false, error: "Invalid credentials" });
-    const hash = hashPasswordPBKDF2(password, user.passwordSalt);
-    if (!safeEqual(hash, user.passwordHash)) return res.status(401).json({ ok: false, error: "Invalid credentials" });
-    const token = crypto.randomBytes(32).toString("hex");
-    sessions.set(token, { token, userId: user.id, username: user.username, role: user.role, expiresAt: Date.now() + SESSION_TTL_MS });
-    return res.json({ ok: true, token, user: sanitizeUser(user) });
-  } catch (error) {
-    console.error("POST /api/login failed:", error.message);
-    return res.status(500).json({ ok: false, error: "Login failed" });
-  }
+app.post("/api/login", async (_req, res) => {
+  // Login removed: app runs without authentication.
+  return res.json({ ok: true, token: "", user: null, authDisabled: true });
 });
 
-app.get("/api/me", async (req, res) => {
-  const session = getSession(req);
-  if (!session) return res.status(401).json({ ok: false, error: "Authentication required" });
-  try {
-    const users = await loadUsers();
-    const user = users.find(u => u.id === session.userId && u.active !== false);
-    if (!user) return res.status(401).json({ ok: false, error: "Session invalid" });
-    return res.json({ ok: true, user: sanitizeUser(user) });
-  } catch (error) {
-    return res.status(500).json({ ok: false, error: "Unable to load session" });
-  }
+app.get("/api/me", async (_req, res) => {
+  return res.json({ ok: true, user: null, authDisabled: true });
 });
 
-app.post("/api/logout", (req, res) => {
-  const token = authToken(req);
-  if (token) sessions.delete(token);
-  return res.json({ ok: true });
+app.post("/api/logout", (_req, res) => {
+  return res.json({ ok: true, authDisabled: true });
 });
 
 function inScope(dateValue, body) {
@@ -367,16 +342,8 @@ function inScope(dateValue, body) {
 app.post("/api/reset-data", async (req, res) => {
   try {
     requireToken();
-    const session = getSession(req);
-    const authRequired = process.env.REQUIRE_AUTH !== "false";
-    if (authRequired && !session) return res.status(401).json({ ok: false, error: "Authentication required" });
-    const users = await loadUsers();
-    const currentUser = session ? users.find(u => u.id === session.userId && u.active !== false) : null;
-    if (authRequired && !currentUser) return res.status(401).json({ ok: false, error: "Session invalid" });
-    if (!isAdmin(currentUser)) return res.status(403).json({ ok: false, error: "Admin permission required" });
-
+    // Authentication removed by explicit owner request. Reset safeguards remain below.
     const body = req.body && typeof req.body === "object" ? req.body : {};
-    if (body.scope === "all" && !isSuperAdmin(currentUser)) return res.status(403).json({ ok: false, error: "Only Super Admin can perform a complete reset" });
     const scope = String(body.scope || "");
     const allowed = ["orders", "expenses", "employeePayments", "stock", "stockMovements", "categories", "products"];
     const categories = Array.isArray(body.categories) ? body.categories.filter(c => allowed.includes(c)) : [];
@@ -499,17 +466,7 @@ app.get("/api/state", async (_req, res) => {
 app.put("/api/state", async (req, res) => {
   try {
     requireToken();
-    const session = getSession(req);
-    const authRequired = process.env.REQUIRE_AUTH !== "false";
-    if (authRequired && !session) {
-      return res.status(401).json({ ok: false, error: "Authentication required" });
-    }
-    let currentUser = null;
-    if (session) {
-      const users = await loadUsers();
-      currentUser = users.find(u => u.id === session.userId && u.active !== false) || null;
-      if (!currentUser) return res.status(401).json({ ok: false, error: "Session invalid" });
-    }
+    // Authentication removed by explicit owner request. Normal operations work without login.
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       return res.status(400).json({ ok: false, error: "Invalid state payload" });
     }
@@ -522,21 +479,6 @@ app.put("/api/state", async (req, res) => {
       return res.status(400).json({ ok: false, error: "No known data section was provided" });
     }
     for (const key of keys) validateSection(key, sections[key]);
-
-    if (currentUser) {
-      const permissionError = canWriteSections(currentUser, keys);
-      if (permissionError) return res.status(403).json({ ok: false, error: permissionError });
-      if (keys.includes("employees")) {
-        const prevEmployees = stateCache?.employees || await githubGetFile(DATA_FILES.employees);
-        const err = validateEmployeeWrite(currentUser, sections.employees, prevEmployees);
-        if (err) return res.status(403).json({ ok: false, error: err });
-      }
-      if (keys.includes("settings")) {
-        const prevSettings = stateCache?.settings || await githubGetFile(DATA_FILES.settings);
-        const err = validateSettingsWrite(currentUser, sections.settings, prevSettings);
-        if (err) return res.status(403).json({ ok: false, error: err });
-      }
-    }
 
     const results = {};
     for (const key of keys) {
