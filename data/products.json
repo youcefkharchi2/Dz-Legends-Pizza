@@ -108,5 +108,16 @@
     "image": "",
     "id": "d82d79f3-5658-4179-865e-3c37cf93b57a",
     "doughBalls": 0
+  },
+  {
+    "name": "Selecto",
+    "category": "عصير الليمون",
+    "price": 60,
+    "cost": 35,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "93c32f15-4091-4df2-ba80-cf9b2c0a2ce5",
+    "doughBalls": 0
   }
 ]
