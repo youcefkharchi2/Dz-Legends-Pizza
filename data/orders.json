@@ -29,7 +29,8 @@
     "customerPhone": "0773414859",
     "received": 460,
     "change": 0,
-    "ticketNumber": 30
+    "ticketNumber": 30,
+    "doughStockApplied": true
   },
   {
     "id": "f734492d-8677-47e9-b1de-9b96ca7923b4",
