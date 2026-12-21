@@ -1,5 +1,29 @@
 [
   {
+    "id": "4c1ee9fe-aa8e-4b51-933b-5ad66cbc4555",
+    "date": "2026-12-21T14:09:56.935Z",
+    "items": [
+      {
+        "id": "789a82fe-237c-43ec-a555-6528e36dcfd4",
+        "name": "Slim",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 1
+      }
+    ],
+    "total": 60,
+    "deliveryFee": 0,
+    "productProfit": 20,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 60,
+    "change": 0,
+    "ticketNumber": 10
+  },
+  {
     "id": "79b8378b-62c2-4e65-8f33-728adda9ac3b",
     "date": "2026-12-21T13:44:20.563Z",
     "items": [
