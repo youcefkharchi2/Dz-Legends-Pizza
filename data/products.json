@@ -3,7 +3,7 @@
     "cost": 150,
     "available": true,
     "description": "",
-    "doughBalls": 0,
+    "doughBalls": 1,
     "name": "Pizza viande",
     "category": "Pizza",
     "price": 300,
