@@ -86,5 +86,16 @@
     "image": "",
     "id": "8ae37199-3a6a-479e-ae4d-7fc60a3b918c",
     "doughBalls": 0
+  },
+  {
+    "name": "Slim",
+    "category": "عصير الليمون",
+    "price": 60,
+    "cost": 40,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "789a82fe-237c-43ec-a555-6528e36dcfd4",
+    "doughBalls": 0
   }
 ]
