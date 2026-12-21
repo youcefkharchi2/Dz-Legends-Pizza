@@ -96,5 +96,15 @@
     "before": 56,
     "after": 53,
     "orderId": "b77a2ba4-dbf6-4664-919b-e72de4e36eec"
+  },
+  {
+    "id": "aec9cae5-0d33-4154-9bfb-0678dd107c6d",
+    "date": "2026-12-21T18:54:43.765Z",
+    "type": "out",
+    "quantity": 1,
+    "requested": 1,
+    "before": 53,
+    "after": 52,
+    "orderId": "1793b751-bff0-40c6-9b88-9db18333b797"
   }
 ]
