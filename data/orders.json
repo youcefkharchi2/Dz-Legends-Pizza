@@ -1,5 +1,37 @@
 [
   {
+    "id": "c526c35a-ce67-4f1f-ab17-98e260fef565",
+    "date": "2026-12-21T10:23:43.490Z",
+    "items": [
+      {
+        "id": "0bdefbc9-42f0-4cc5-8376-e971d4d5057e",
+        "name": "Sondwitch vrit",
+        "price": 100,
+        "cost": 50,
+        "profit": 50,
+        "qty": 1
+      },
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 350,
+    "deliveryFee": 0,
+    "productProfit": 150,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 350,
+    "change": 0,
+    "ticketNumber": 3
+  },
+  {
     "id": "ff7c6ac3-9ba2-4810-89a9-c5a83a713590",
     "date": "2026-12-18T11:27:41.658Z",
     "items": [
