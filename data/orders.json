@@ -1,5 +1,45 @@
 [
   {
+    "id": "e519e65c-349e-422d-a9a9-65518b51f935",
+    "date": "2026-12-21T17:38:08.868Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      },
+      {
+        "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78",
+        "name": "Pizza marini",
+        "price": 350,
+        "cost": 200,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 950,
+    "deliveryFee": 50,
+    "productProfit": 400,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Livraison à l’extérieur",
+    "customerPhone": "0563474142",
+    "received": 1000,
+    "change": 50,
+    "ticketNumber": 24
+  },
+  {
     "id": "5ae213f7-a32a-4638-baa3-7d33b30bcde4",
     "date": "2026-12-21T17:35:43.657Z",
     "items": [
