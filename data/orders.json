@@ -37,7 +37,8 @@
     "customerPhone": "0563474142",
     "received": 1000,
     "change": 50,
-    "ticketNumber": 24
+    "ticketNumber": 24,
+    "doughStockApplied": true
   },
   {
     "id": "5ae213f7-a32a-4638-baa3-7d33b30bcde4",
