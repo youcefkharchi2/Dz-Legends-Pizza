@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "ebc77d88-5bd0-445d-9230-4fdbf63be56e",
+    "date": "2026-12-21T16:56:04.006Z",
+    "type": "in",
+    "quantity": 70,
+    "before": 0,
+    "after": 70
+  }
+]
