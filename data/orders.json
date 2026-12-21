@@ -21,7 +21,8 @@
     "customerPhone": "",
     "received": 500,
     "change": 0,
-    "ticketNumber": 18
+    "ticketNumber": 18,
+    "doughStockApplied": true
   },
   {
     "id": "ffb13e10-7228-45ad-ab76-adf6f3b9a7db",
@@ -80,6 +81,8 @@
     "ticketNumber": 17
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "814054ce-0683-4c63-b125-ec150b48dec3",
     "date": "2026-12-21T15:15:02.760Z",
     "items": [
@@ -95,8 +98,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -104,6 +105,8 @@
     "ticketNumber": 16
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "07e4009a-0088-4d13-b8f6-d6d8ae35e0e6",
     "date": "2026-12-21T14:42:50.107Z",
     "items": [
@@ -119,8 +122,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -128,6 +129,8 @@
     "ticketNumber": 15
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "250cbe11-448a-43b3-90b9-0eddfd85d7f1",
     "date": "2026-12-21T14:42:04.819Z",
     "items": [
@@ -143,8 +146,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -152,6 +153,8 @@
     "ticketNumber": 14
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "f4db65a8-e50c-412f-a724-07088fbc98e5",
     "date": "2026-12-21T14:41:53.228Z",
     "items": [
@@ -167,8 +170,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -176,6 +177,8 @@
     "ticketNumber": 13
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "9bcf7054-f1ca-4545-9c88-954ad328d417",
     "date": "2026-12-21T14:12:09.539Z",
     "items": [
@@ -191,8 +194,6 @@
     "total": 600,
     "deliveryFee": 0,
     "productProfit": 300,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 600,
@@ -200,6 +201,8 @@
     "ticketNumber": 12
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "e6e5fe27-22ab-4be1-86f6-e44ecddeb669",
     "date": "2026-12-21T14:10:25.907Z",
     "items": [
@@ -215,8 +218,6 @@
     "total": 500,
     "deliveryFee": 0,
     "productProfit": 200,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 500,
@@ -224,6 +225,8 @@
     "ticketNumber": 11
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "4c1ee9fe-aa8e-4b51-933b-5ad66cbc4555",
     "date": "2026-12-21T14:09:56.935Z",
     "items": [
@@ -239,8 +242,6 @@
     "total": 60,
     "deliveryFee": 0,
     "productProfit": 20,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 60,
@@ -248,6 +249,8 @@
     "ticketNumber": 10
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "79b8378b-62c2-4e65-8f33-728adda9ac3b",
     "date": "2026-12-21T13:44:20.563Z",
     "items": [
@@ -263,8 +266,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -272,6 +273,8 @@
     "ticketNumber": 9
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "81f0fc2b-18ae-4111-939d-8eb63c99997b",
     "date": "2026-12-21T10:43:53.378Z",
     "items": [
@@ -295,8 +298,6 @@
     "total": 850,
     "deliveryFee": 50,
     "productProfit": 350,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0558844033",
     "received": 850,
@@ -304,6 +305,8 @@
     "ticketNumber": 8
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "f3f458dc-5ef6-4bd2-8a67-f3e2d799df30",
     "date": "2026-12-21T10:43:43.850Z",
     "items": [
@@ -327,8 +330,6 @@
     "total": 850,
     "deliveryFee": 50,
     "productProfit": 350,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0558844033",
     "received": 900,
@@ -336,6 +337,8 @@
     "ticketNumber": 7
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "73ac7e1f-9b47-4332-be51-b4bb3ca4e1b0",
     "date": "2026-12-21T10:24:53.323Z",
     "items": [
@@ -351,8 +354,6 @@
     "total": 350,
     "deliveryFee": 50,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0558844033",
     "received": 350,
@@ -360,6 +361,8 @@
     "ticketNumber": 6
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "76725a4b-fb63-41ae-8725-c094c1897944",
     "date": "2026-12-21T10:24:06.546Z",
     "items": [
@@ -423,8 +426,6 @@
     "total": 2050,
     "deliveryFee": 0,
     "productProfit": 995,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 2050,
@@ -432,6 +433,8 @@
     "ticketNumber": 5
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "9e2c38e4-efcb-4bb3-b351-21c9e7b5bea8",
     "date": "2026-12-21T10:23:53.763Z",
     "items": [
@@ -455,8 +458,6 @@
     "total": 550,
     "deliveryFee": 0,
     "productProfit": 250,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 550,
@@ -464,6 +465,8 @@
     "ticketNumber": 4
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "c526c35a-ce67-4f1f-ab17-98e260fef565",
     "date": "2026-12-21T10:23:43.490Z",
     "items": [
@@ -487,8 +490,6 @@
     "total": 350,
     "deliveryFee": 0,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 350,
@@ -496,6 +497,8 @@
     "ticketNumber": 3
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "ff7c6ac3-9ba2-4810-89a9-c5a83a713590",
     "date": "2026-12-18T11:27:41.658Z",
     "items": [
@@ -527,8 +530,6 @@
     "total": 800,
     "deliveryFee": 0,
     "productProfit": 350,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 800,
@@ -536,6 +537,8 @@
     "ticketNumber": 2
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "6efd67a8-b0f4-48c7-ae04-383379f86b41",
     "date": "2026-12-18T11:27:29.610Z",
     "items": [
@@ -559,8 +562,6 @@
     "total": 550,
     "deliveryFee": 0,
     "productProfit": 250,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 550,
