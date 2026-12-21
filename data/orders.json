@@ -1,5 +1,37 @@
 [
   {
+    "id": "94bf1246-5ce5-4bb6-9a40-d633c28f54d4",
+    "date": "2026-12-21T17:51:42.885Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "93c32f15-4091-4df2-ba80-cf9b2c0a2ce5",
+        "name": "Selecto",
+        "price": 60,
+        "cost": 35,
+        "profit": 25,
+        "qty": 1
+      }
+    ],
+    "total": 460,
+    "deliveryFee": 100,
+    "productProfit": 175,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Livraison à l’extérieur",
+    "customerPhone": "0773414859",
+    "received": 460,
+    "change": 0,
+    "ticketNumber": 27
+  },
+  {
     "id": "eed806a3-901a-4f0d-a3bb-07ee711c2dcb",
     "date": "2026-12-21T17:50:03.397Z",
     "items": [
