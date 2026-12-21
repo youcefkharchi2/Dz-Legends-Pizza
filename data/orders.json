@@ -1,5 +1,29 @@
 [
   {
+    "id": "12716071-7d51-4366-bb35-8005ed0da3b1",
+    "date": "2026-12-21T17:31:16.648Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 300,
+    "deliveryFee": 0,
+    "productProfit": 150,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 300,
+    "change": 0,
+    "ticketNumber": 22
+  },
+  {
     "id": "5ecb691b-5699-46aa-8c7c-1ea9a0ef5ab7",
     "date": "2026-12-21T17:30:33.357Z",
     "items": [
