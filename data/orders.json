@@ -1,5 +1,29 @@
 [
   {
+    "id": "73ac7e1f-9b47-4332-be51-b4bb3ca4e1b0",
+    "date": "2026-12-21T10:24:53.323Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 350,
+    "deliveryFee": 50,
+    "productProfit": 150,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Livraison à l’extérieur",
+    "customerPhone": "0558844033",
+    "received": 350,
+    "change": 0,
+    "ticketNumber": 6
+  },
+  {
     "id": "76725a4b-fb63-41ae-8725-c094c1897944",
     "date": "2026-12-21T10:24:06.546Z",
     "items": [
