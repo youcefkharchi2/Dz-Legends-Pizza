@@ -1,5 +1,61 @@
 [
   {
+    "id": "ffb13e10-7228-45ad-ab76-adf6f3b9a7db",
+    "date": "2026-12-21T17:22:25.794Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 2
+      },
+      {
+        "id": "11f143a5-5bbf-40d3-83a3-3a6eb52e363a",
+        "name": "Pizza marini",
+        "price": 350,
+        "cost": 200,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "8ae37199-3a6a-479e-ae4d-7fc60a3b918c",
+        "name": "Coca cola",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 1
+      },
+      {
+        "id": "789a82fe-237c-43ec-a555-6528e36dcfd4",
+        "name": "Slim",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 1
+      },
+      {
+        "id": "93c32f15-4091-4df2-ba80-cf9b2c0a2ce5",
+        "name": "Selecto",
+        "price": 60,
+        "cost": 35,
+        "profit": 25,
+        "qty": 1
+      }
+    ],
+    "total": 1030,
+    "deliveryFee": 0,
+    "productProfit": 415,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 1030,
+    "change": 0,
+    "ticketNumber": 17
+  },
+  {
     "id": "814054ce-0683-4c63-b125-ec150b48dec3",
     "date": "2026-12-21T15:15:02.760Z",
     "items": [
