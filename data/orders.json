@@ -1,5 +1,37 @@
 [
   {
+    "id": "f3f458dc-5ef6-4bd2-8a67-f3e2d799df30",
+    "date": "2026-12-21T10:43:43.850Z",
+    "items": [
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 1
+      },
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 2
+      }
+    ],
+    "total": 850,
+    "deliveryFee": 50,
+    "productProfit": 350,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Livraison à l’extérieur",
+    "customerPhone": "0558844033",
+    "received": 900,
+    "change": 50,
+    "ticketNumber": 7
+  },
+  {
     "id": "73ac7e1f-9b47-4332-be51-b4bb3ca4e1b0",
     "date": "2026-12-21T10:24:53.323Z",
     "items": [
