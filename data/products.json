@@ -132,14 +132,25 @@
     "id": "5cc655eb-d4c3-41de-90a3-954b2dfa6972"
   },
   {
+    "cost": 200,
+    "available": true,
+    "description": "",
+    "doughBalls": 1,
     "name": "Pizza marini",
     "category": "Pizza",
     "price": 350,
+    "image": "",
+    "id": "11f143a5-5bbf-40d3-83a3-3a6eb52e363a"
+  },
+  {
+    "name": "Pizza pordire viande",
+    "category": "Les sondwitch",
+    "price": 400,
     "cost": 200,
     "description": "",
     "available": true,
     "image": "",
-    "id": "11f143a5-5bbf-40d3-83a3-3a6eb52e363a",
+    "id": "ebd675ca-99a0-45ae-9ba5-ad2ff870c82a",
     "doughBalls": 1
   }
 ]
