@@ -48,7 +48,9 @@ const DATA_FILES = {
   settings: "data/settings.json",
   employeePayments: "data/employeePayments.json",
   stock: "data/stock.json",
-  stockMovements: "data/stock-movements.json"
+  stockMovements: "data/stock-movements.json",
+  doughStock: "data/dough-stock.json",
+  doughStockMovements: "data/dough-stock-movements.json"
 };
 
 function githubHeaders() {
