@@ -1,5 +1,29 @@
 [
   {
+    "id": "52446bed-7945-436f-b7aa-4ba927938e8e",
+    "date": "2026-12-21T17:47:45.823Z",
+    "items": [
+      {
+        "id": "ebd675ca-99a0-45ae-9ba5-ad2ff870c82a",
+        "name": "Pizza pordire viande",
+        "price": 400,
+        "cost": 200,
+        "profit": 200,
+        "qty": 4
+      }
+    ],
+    "total": 1600,
+    "deliveryFee": 0,
+    "productProfit": 800,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 1600,
+    "change": 0,
+    "ticketNumber": 25
+  },
+  {
     "id": "e519e65c-349e-422d-a9a9-65518b51f935",
     "date": "2026-12-21T17:38:08.868Z",
     "items": [
