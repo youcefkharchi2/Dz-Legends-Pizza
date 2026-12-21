@@ -121,14 +121,25 @@
     "id": "0c20b84f-a081-420d-aa5b-c2289b3f1870"
   },
   {
+    "cost": 20,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Water",
     "category": "Limonade",
     "price": 30,
-    "cost": 20,
+    "image": "",
+    "id": "5cc655eb-d4c3-41de-90a3-954b2dfa6972"
+  },
+  {
+    "name": "Pizza marini",
+    "category": "Pizza",
+    "price": 350,
+    "cost": 200,
     "description": "",
     "available": true,
     "image": "",
-    "id": "5cc655eb-d4c3-41de-90a3-954b2dfa6972",
-    "doughBalls": 0
+    "id": "11f143a5-5bbf-40d3-83a3-3a6eb52e363a",
+    "doughBalls": 1
   }
 ]
