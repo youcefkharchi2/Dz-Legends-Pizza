@@ -107,7 +107,11 @@
   function migrate(s) {
     const fresh = initial();
     const out = { ...fresh, ...s, settings: { ...fresh.settings, ...(s.settings || {}) } };
-    out.products = (s.products || []).map(({ stock, minStock, ...p }) => ({ cost: 0, available: true, description: "", ...p, cost: Number(p.cost || 0), price: Number(p.price || 0) }));
+    out.products = (s.products || []).map(({ stock, minStock, ...p }) => ({ cost: 0, available: true, description: "", doughBalls: 0, ...p, doughBalls: Math.max(0, Number(p.doughBalls || 0)), cost: Number(p.cost || 0), price: Number(p.price || 0) }));
+    out.doughStock = Math.max(0, Number(s.doughStock || 0));
+    out.doughStockMovements = Array.isArray(s.doughStockMovements) ? s.doughStockMovements : [];
+    out.settings.doughLowStockThreshold = Math.max(0, Number(s.settings?.doughLowStockThreshold ?? 10));
+    out.settings.reportResetAt = s.settings?.reportResetAt || "";
     out.categories = (s.categories || fresh.categories).map(c => ({ image: "", ...c }));
     out.orders = (s.orders || []).map(({ stockApplied, ...o }) => ({ status: "Terminée", payment: t("cash"), ...o, items: Array.isArray(o.items) ? o.items.map(i => ({ ...i, cost: Number(i.cost || 0), price: Number(i.price || 0), qty: Number(i.qty || 0), profit: Number.isFinite(Number(i.profit)) ? Number(i.profit) : (Number(i.price || 0) - Number(i.cost || 0)) })) : [] }));
     out.expenses = s.expenses || [];
@@ -321,7 +325,7 @@
     const status = String(o.status || "").trim().toLowerCase();
     return ["inactif", "inactive", "annulée", "annulee", "annulé", "annule", "cancelled", "canceled", "refunded", "remboursée", "remboursee", "remboursé", "rembourse", "غير نشط", "ملغية", "ملغي", "مستردة"].includes(status);
   }
-  function activeOrders() { return state.orders.filter(o => !isCancelledOrder(o)); }
+  function activeOrders() { const cutoff = state.settings?.reportResetAt ? new Date(state.settings.reportResetAt).getTime() : 0; return state.orders.filter(o => !isCancelledOrder(o) && new Date(o.date).getTime() >= cutoff); }
   function unitProfit(price, cost) { return (Number(price) || 0) - (Number(cost) || 0); }
   function itemProfit(i) {
     const stored = Number(i.profit);
@@ -360,7 +364,7 @@
   function totalSales() { return activeOrders().reduce((a, o) => a + Number(o.total), 0); }
   function revenue() { return totalSales(); }
   function costs() { return activeOrders().reduce((a, o) => a + (o.items || []).reduce((b, i) => b + (Number(i.cost) || 0) * (Number(i.qty) || 0), 0), 0); }
-  function expensesTotal() { return state.expenses.reduce((a, e) => a + Number(e.amount || 0), 0); }
+  function expensesTotal() { const cutoff = state.settings?.reportResetAt ? new Date(state.settings.reportResetAt).getTime() : 0; return state.expenses.filter(e => new Date(e.date || 0).getTime() >= cutoff).reduce((a, e) => a + Number(e.amount || 0), 0); }
   function profit() { return revenue() - costs() - expensesTotal(); }
   function table(rows, heads) { return `<div class="table-wrap"><table class="table"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${heads.length}"><div class="empty">${t("noData")}</div></td></tr>`}</tbody></table></div>`; }
   function chart() { const vals = Array(7).fill(0), now = new Date(); activeOrders().forEach(o => { const d = Math.floor((now - new Date(o.date)) / 86400000); if (d >= 0 && d < 7) vals[6 - d] += Number(o.total); }); const max = Math.max(...vals, 1); return `<div class="chart"><div class="bars">${vals.map((v, i) => `<div class="bar" style="height:${Math.max(3, v / max * 100)}%" title="${money(v)}"><span>${new Date(Date.now() - (6 - i) * 86400000).toLocaleDateString(language === "ar" ? "ar-DZ" : "fr-DZ", { weekday: "short" })}</span></div>`).join("")}</div></div>`; }
@@ -370,7 +374,7 @@
     activeOrders().forEach(o => (o.items || []).forEach(i => sold[i.name] = (sold[i.name] || 0) + Number(i.qty || 0)));
     const best = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const day = today();
-    return `<div class="grid cards"><div class="card"><span class="label">${t("dayCost")}</span><strong>${money(dayCost())}</strong><span class="muted">${day}</span></div><div class="card"><span class="label">${t("dayNetProfit")}</span><strong>${money(dayNetProfit())}</strong><span class="muted">${day}</span></div></div><div class="grid two" style="margin-top:18px"><div class="panel"><h2>${t("sevenDays")}</h2>${chart()}</div><div class="panel"><h2>${t("bestSales")}</h2>${best.length ? table(best.map(x => [esc(x[0]), `${x[1]}`]), [t("products"), t("quantityField")]) : `<div class="empty">${t("noSales")}</div>`}</div></div><div class="panel" style="margin-top:18px"><h2>${t("bestProfitProducts")}</h2>${profitRanking(5)}</div><div class="panel" style="margin-top:18px"><h2>${t("recentOrders")}</h2>${table(recent.map(o => [new Date(o.date).toLocaleDateString(language === "ar" ? "ar-DZ" : "fr-DZ"), o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(", "), money(o.total), `<span class="tag ${isCancelledOrder(o) ? "red" : ""}">${esc(o.status)}</span>`]), [t("date"), t("itemField"), t("total"), t("status")])}</div>`;
+    return `<div class="grid cards"><div class="card"><span class="label">Stock de pâte à pizza</span><strong>${Number(state.doughStock || 0)} boules</strong><span class="muted">${Number(state.doughStock || 0) <= Number(state.settings.doughLowStockThreshold ?? 10) ? "⚠ Stock faible" : "Stock disponible"}</span><button class="btn" id="manage-dough-stock" type="button">Gérer le stock</button></div><div class="card"><span class="label">${t("dayCost")}</span><strong>${money(dayCost())}</strong><span class="muted">${day}</span></div><div class="card"><span class="label">${t("dayNetProfit")}</span><strong>${money(dayNetProfit())}</strong><span class="muted">${day}</span></div></div><div class="grid two" style="margin-top:18px"><div class="panel"><h2>${t("sevenDays")}</h2>${chart()}</div><div class="panel"><h2>${t("bestSales")}</h2>${best.length ? table(best.map(x => [esc(x[0]), `${x[1]}`]), [t("products"), t("quantityField")]) : `<div class="empty">${t("noSales")}</div>`}</div></div><div class="panel" style="margin-top:18px"><h2>${t("bestProfitProducts")}</h2>${profitRanking(5)}</div><div class="panel" style="margin-top:18px"><h2>${t("recentOrders")}</h2>${table(recent.map(o => [new Date(o.date).toLocaleDateString(language === "ar" ? "ar-DZ" : "fr-DZ"), o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(", "), money(o.total), `<span class="tag ${isCancelledOrder(o) ? "red" : ""}">${esc(o.status)}</span>`]), [t("date"), t("itemField"), t("total"), t("status")])}</div>`;
   }
   function productCard(p) { return `<article class="product" data-product="${p.id}">${p.image ? `<img src="${p.image}" alt="${esc(p.name)}">` : `<div class="placeholder">${t("noImage")}</div>`}<h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><small class="muted">${esc(p.category || t("noCategory"))}</small>${!p.available ? `<span class="tag red">${t("unavailable")}</span>` : ""}</article>`; }
   function productsHTML(list) { return list.length ? list.map(productCard).join("") : `<div class="empty">${t("noProducts")}</div>`; }
@@ -419,7 +423,7 @@
     return `<div class="grid cards"><div class="card"><span class="label">${t("revenue")}</span><strong>${money(revenue())}</strong></div><div class="card"><span class="label">${t("cost")}</span><strong>${money(costs())}</strong></div><div class="card"><span class="label">${t("expensesTotal")}</span><strong>${money(expensesTotal())}</strong></div><div class="card"><span class="label">${t("profit")}</span><strong>${money(profit())}</strong></div><div class="card"><span class="label">${t("productProfit")}</span><strong>${money(productProfit())}</strong></div></div>` +
       `<div class="panel" style="margin-top:18px"><h2>${t("profitPeriods")}</h2>${table([[t("profitToday"), money(productProfitToday())], [t("profitWeek"), money(productProfitLast(7))], [t("profitMonth"), money(productProfitLast(30))]], [t("date"), t("productProfit")])}</div>` +
       `<div class="panel" style="margin-top:18px"><h2>${t("bestProfitProducts")}</h2>${profitRanking(5)}</div>` +
-      `<div class="panel" style="margin-top:18px"><div class="actions"><h2>${t("salesReport")}</h2><button class="btn" id="export-report">${t("exportCsv")}</button></div>${table(state.orders.map(o => [new Date(o.date).toLocaleDateString(language === "ar" ? "ar-DZ" : "fr-DZ"), o.items.length, money(o.deliveryFee || 0), money(o.total), money((o.items || []).reduce((a, i) => a + (Number(i.cost) || 0) * (Number(i.qty) || 0), 0)), money(isCancelledOrder(o) ? 0 : orderProductProfit(o)), esc(o.status)]), [t("date"), t("itemField"), t("deliveryFee"), t("revenue"), t("cost"), t("productProfit"), t("status")])}</div>`;
+      `<div class="panel" style="margin-top:18px"><div class="actions"><h2>${t("salesReport")}</h2><button class="btn" id="export-report">${t("exportCsv")}</button><button class="btn danger" id="reset-financial-reports">Réinitialiser les rapports financiers</button></div>${table(state.orders.map(o => [new Date(o.date).toLocaleDateString(language === "ar" ? "ar-DZ" : "fr-DZ"), o.items.length, money(o.deliveryFee || 0), money(o.total), money((o.items || []).reduce((a, i) => a + (Number(i.cost) || 0) * (Number(i.qty) || 0), 0)), money(isCancelledOrder(o) ? 0 : orderProductProfit(o)), esc(o.status)]), [t("date"), t("itemField"), t("deliveryFee"), t("revenue"), t("cost"), t("productProfit"), t("status")])}</div>`;
   }
   function deliveryFeeSettings() { const fee = configuredDeliveryFee(); return `<div class="panel"><div class="actions"><div><h2>${t("deliveryFee")}</h2><p class="muted">${t("deliveryFeeNote")}</p></div></div><form id="delivery-fee-form"><div class="field"><label>${t("deliveryFee")} (DA)</label><input name="deliveryFee" type="number" min="0" step="1" required value="${fee}"><small class="muted">${t("defaultFeeNote")}</small></div><div class="actions"><button class="btn primary" type="submit">${t("save")}</button><button class="btn" type="button" id="reset-delivery-fee">${t("resetDefaultFee")}</button></div></form></div>`; }
   function employees() {
@@ -511,6 +515,9 @@
   }
   function render() { const content = document.getElementById("content"); content.innerHTML = page === "dashboard" ? dashboard() : page === "pos" ? pos() : page === "products" ? products() : page === "categories" ? categories() : page === "orders" ? orders() : page === "expenses" ? expenses() : page === "reports" ? reports() : page === "deliveryFee" ? deliveryFeeSettings() : page === "employees" ? employees() : settings(); bind(); }
   function bind() {
+    document.getElementById("reset-financial-reports")?.addEventListener("click", () => confirmModal("Réinitialiser les rapports financiers ?", "Les anciennes commandes et tickets seront conservés dans l’historique, mais les rapports financiers repartiront de zéro.", () => { state.settings.reportResetAt = new Date().toISOString(); safeSave(() => { render(); toast("Nouvelle période comptable démarrée."); }, "settings"); }));
+    document.getElementById("manage-dough-stock")?.addEventListener("click", () => openModal("Stock de pâte à pizza", `<p>Stock actuel : <strong>${Number(state.doughStock || 0)} boules</strong></p><div class="field"><label>Ajouter des boules préparées</label><input name="doughQty" type="number" min="1" step="1" required placeholder="Exemple : 30"></div><div class="field"><label>Seuil d’alerte</label><input name="doughThreshold" type="number" min="0" step="1" value="${Number(state.settings.doughLowStockThreshold ?? 10)}"></div>`, fd => { const qty = Math.floor(Number(fd.get("doughQty"))); const threshold = Math.floor(Number(fd.get("doughThreshold"))); if (!Number.isFinite(qty) || qty < 1 || !Number.isFinite(threshold) || threshold < 0) return false; const before = Number(state.doughStock || 0); state.doughStock = before + qty; state.settings.doughLowStockThreshold = threshold; state.doughStockMovements = [...(state.doughStockMovements || []), { id: uid(), date: new Date().toISOString(), type: "in", quantity: qty, before, after: state.doughStock }]; safeSave(() => { render(); toast("Stock de pâte mis à jour."); }, "doughStock", "doughStockMovements", "settings"); }));
+
     document.querySelectorAll("[data-product]").forEach(x => x.onclick = () => { const p = state.products.find(y => y.id === x.dataset.product); if (!p) return; if (!p.available) return fail(t("unavailableProduct")); const old = cart.find(i => i.id === p.id); old ? old.qty++ : cart.push({ ...p, qty: 1 }); render(); });
     document.querySelectorAll("[data-remove]").forEach(x => x.onclick = () => { cart.splice(Number(x.dataset.remove), 1); render(); });
     document.querySelectorAll("[data-qty]").forEach(x => x.onclick = () => { const i = Number(x.dataset.qty); cart[i].qty = Math.max(1, cart[i].qty + Number(x.dataset.delta)); render(); });
@@ -618,7 +625,7 @@
     const body = `<div class="checkout-summary"><div><span>${t("subtotal")}</span><strong data-checkout-subtotal>${money(subtotal)}</strong></div><div><span>${t("deliveryFee")}</span><strong data-checkout-fee>${money(0)}</strong></div><div class="grand"><span>${t("total")}</span><strong data-checkout-total>${money(subtotal)}</strong></div></div>` +
       `<div class="field"><label>${t("payment")}</label><input name="payment" value="${esc(t("cash"))}" readonly><small class="muted">${esc(t("cashOnly"))}</small></div>` +
       `<div class="field"><label>${t("deliveryMethod")}</label><select name="delivery"><option value="${esc(t("pickupStore"))}">${esc(t("pickupStore"))}</option><option value="${esc(t("outsideDelivery"))}">${esc(t("outsideDelivery"))}</option></select></div>` +
-      `<div class="field" id="customer-phone-field" style="display:none"><label>${t("customerPhoneNumber")}</label><input name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 12 34 56" maxlength="20"></div>` +
+      `<div class="field" id="checkout-delivery-fee-field" style="display:none"><label>Frais de livraison pour cette vente (DA)</label><input name="customDeliveryFee" type="number" min="0" step="1" value="${configuredDeliveryFee()}"><small class="muted">Ce changement concerne cette commande فقط ولا يغيّر السعر الافتراضي في Paramètres.</small></div><div class="field" id="customer-phone-field" style="display:none"><label>${t("customerPhoneNumber")}</label><input name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 12 34 56" maxlength="20"></div>` +
       `<div class="field"><label>${t("received")}</label><input name="received" type="number" min="${subtotal}" value="${subtotal}"></div>`;
     openModal(t("pay"), body, async (fd, form) => {
       const received = Number(fd.get("received"));
@@ -654,6 +661,22 @@
           throw new Error(payload.error || "Échec lors de l'enregistrement de la commande.");
         }
         savedOrder = payload.order;
+        if (!savedOrder.doughStockApplied) {
+          const doughUsed = (savedOrder.items || []).reduce((sum, item) => {
+            const product = (state.products || []).find(p => p.id === item.id || p.name === item.name);
+            return sum + Math.max(0, Number(product?.doughBalls || 0)) * Math.max(0, Number(item.qty || 0));
+          }, 0);
+          if (doughUsed > 0) {
+            const before = Number(state.doughStock || 0);
+            state.doughStock = Math.max(0, before - doughUsed);
+            state.doughStockMovements = [...(state.doughStockMovements || []), { id: uid(), date: new Date().toISOString(), type: "out", quantity: Math.min(before, doughUsed), requested: doughUsed, before, after: state.doughStock, orderId: savedOrder.id }];
+            if (doughUsed > before) fail(`تنبيه: استُهلكت ${doughUsed} بولة، والمخزون كان ${before} فقط.`);
+            savedOrder.doughStockApplied = true;
+            state.orders = [savedOrder, ...(state.orders || []).filter(o => o && o.id !== savedOrder.id)];
+            markDirty("doughStock", "doughStockMovements", "orders");
+            await save();
+          }
+        }
         state.orders = [savedOrder, ...(state.orders || []).filter(o => o && o.id !== savedOrder.id)];
         if (payload.nextTicketNumber && state.settings) state.settings.nextTicketNumber = payload.nextTicketNumber;
         saved = true;
@@ -687,10 +710,12 @@
     receivedInput?.addEventListener("input", markReceivedTouched);
     receivedInput?.addEventListener("change", markReceivedTouched);
     const phoneField = paymentForm?.querySelector("#customer-phone-field");
+    const feeField = paymentForm?.querySelector("#checkout-delivery-fee-field");
+    const customFeeInput = paymentForm?.querySelector("[name=customDeliveryFee]");
     const phoneInput = paymentForm?.querySelector("[name=customerPhone]");
     const refreshTotals = () => {
       const isOutside = deliverySelect?.value === t("outsideDelivery");
-      const fee = deliveryFeeFor(deliverySelect?.value);
+      const fee = deliverySelect?.value === t("outsideDelivery") ? Math.max(0, Number(customFeeInput?.value ?? configuredDeliveryFee())) : 0;
       const payable = subtotal + fee;
       if (feeNode) feeNode.textContent = money(fee);
       if (totalNode) totalNode.textContent = money(payable);
@@ -702,11 +727,15 @@
         }
       }
       if (phoneField) phoneField.style.display = isOutside ? "" : "none";
+      if (feeField) feeField.style.display = isOutside ? "" : "none";
       if (phoneInput) phoneInput.required = false;
     };
-    if (deliverySelect) { deliverySelect.addEventListener("change", refreshTotals); deliverySelect.addEventListener("input", refreshTotals); refreshTotals(); }
+    if (deliverySelect) { deliverySelect.addEventListener("change", refreshTotals); deliverySelect.addEventListener("input", refreshTotals); }
+    customFeeInput?.addEventListener("input", refreshTotals);
+    customFeeInput?.addEventListener("change", refreshTotals);
+    refreshTotals();
   }
-  function cancelOrder(id) { const o = state.orders.find(x => x.id === id); if (!o) return; o.status = t("inactive"); safeSave(() => { render(); toast(t("orderCanceled")); }, "orders"); }
+  function cancelOrder(id) { const o = state.orders.find(x => x.id === id); if (!o) return; if (o.doughStockApplied && !o.doughStockRestored) { const used = (o.items || []).reduce((sum, item) => { const p = state.products.find(x => x.id === item.id || x.name === item.name); return sum + Math.max(0, Number(p?.doughBalls || 0)) * Math.max(0, Number(item.qty || 0)); }, 0); const before = Number(state.doughStock || 0); state.doughStock = before + used; state.doughStockMovements = [...(state.doughStockMovements || []), { id: uid(), date: new Date().toISOString(), type: "in", quantity: used, before, after: state.doughStock, orderId: o.id, reason: "Annulation de commande" }]; o.doughStockRestored = true; } o.status = t("inactive"); safeSave(() => { render(); toast(t("orderCanceled")); }, "orders", "doughStock", "doughStockMovements"); }
   function confirmModal(title, message, action) { openModal(title, `<p class="modal-message">${message}</p>`, async () => { action(); }, t("confirm")); }
   const RECEIPT_LOGO_URL = () => (state && state.settings && (state.settings.customization?.logo || state.settings.logo)) || STORE_LOGO_URL;
   async function receiptLogoSrc() {
@@ -825,7 +854,7 @@
   function readImage(input) { return new Promise(resolve => { const file = input?.files?.[0]; if (!file) return resolve(null); if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) return resolve(false); const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); }); }
   function productModal(product = null) {
     const p = product || { name: "", category: state.categories[0]?.name || "", price: "", cost: "", description: "", available: true, image: "" };
-    openModal(product ? t("editProduct") : t("newProduct"), `<div class="form-row"><div class="field"><label>${t("name")} *</label><input name="name" required maxlength="80" value="${esc(p.name)}"></div><div class="field"><label>${t("category")} *</label><select name="category" required>${state.categories.map(c => `<option ${c.name === p.category ? "selected" : ""}>${esc(c.name)}</option>`).join("")}<option value="${t("noCategory")}" ${!p.category ? "selected" : ""}>${t("noCategory")}</option></select></div></div><div class="form-row"><div class="field"><label>${t("price")} (DA) *</label><input name="price" type="number" min="0" step="1" required value="${p.price}"></div><div class="field"><label>${t("cost")} (DA)</label><input name="cost" type="number" min="0" step="1" value="${p.cost || 0}"></div></div><div class="field"><label>${t("unitProfit")} (DA)</label><input id="unit-profit-preview" type="text" readonly value="${money(unitProfit(p.price, p.cost || 0))}"><small class="muted">${t("price")} − ${t("cost")}</small></div><div class="field"><label>${t("description")}</label><textarea name="description" rows="3" maxlength="300">${esc(p.description)}</textarea></div><label class="check"><input name="available" type="checkbox" ${p.available !== false ? "checked" : ""}> ${t("available")}</label>${imageField(p.image)}`, async (fd, form) => { const name = String(fd.get("name") || "").trim(), price = Number(fd.get("price")), cost = Number(fd.get("cost") || 0); if (!name) return formError(form, t("required")); if (!Number.isFinite(price) || price < 0) return formError(form, t("invalid")); if (!Number.isFinite(cost) || cost < 0) return formError(form, t("invalid")); const image = await readImage(form.querySelector("[name=image]")); if (image === false) return formError(form, t("invalidImage")); const item = { ...p, id: p.id || uid(), name, category: String(fd.get("category")), price, cost, description: String(fd.get("description") || "").trim(), available: fd.get("available") === "on", image: fd.get("removeImage") === "on" ? "" : image || p.image || "" }; if (!p.id) state.products.push(item); else Object.assign(state.products.find(x => x.id === p.id), item); safeSave(() => { render(); toast(p.id ? t("productModified") : t("productAdded")); }, "products"); });
+    openModal(product ? t("editProduct") : t("newProduct"), `<div class="form-row"><div class="field"><label>${t("name")} *</label><input name="name" required maxlength="80" value="${esc(p.name)}"></div><div class="field"><label>${t("category")} *</label><select name="category" required>${state.categories.map(c => `<option ${c.name === p.category ? "selected" : ""}>${esc(c.name)}</option>`).join("")}<option value="${t("noCategory")}" ${!p.category ? "selected" : ""}>${t("noCategory")}</option></select></div></div><div class="form-row"><div class="field"><label>${t("price")} (DA) *</label><input name="price" type="number" min="0" step="1" required value="${p.price}"></div><div class="field"><label>${t("cost")} (DA)</label><input name="cost" type="number" min="0" step="1" value="${p.cost || 0}"></div></div><div class="field"><label>Nombre de boules de pâte utilisées par cette pizza</label><input name="doughBalls" type="number" min="0" step="1" value="${Number(p.doughBalls || 0)}"><small class="muted">Vous choisissez librement la quantité (0, 1, 2, 100, 200…).</small></div><div class="field"><label>${t("unitProfit")} (DA)</label><input id="unit-profit-preview" type="text" readonly value="${money(unitProfit(p.price, p.cost || 0))}"><small class="muted">${t("price")} − ${t("cost")}</small></div><div class="field"><label>${t("description")}</label><textarea name="description" rows="3" maxlength="300">${esc(p.description)}</textarea></div><label class="check"><input name="available" type="checkbox" ${p.available !== false ? "checked" : ""}> ${t("available")}</label>${imageField(p.image)}`, async (fd, form) => { const name = String(fd.get("name") || "").trim(), price = Number(fd.get("price")), cost = Number(fd.get("cost") || 0); if (!name) return formError(form, t("required")); if (!Number.isFinite(price) || price < 0) return formError(form, t("invalid")); if (!Number.isFinite(cost) || cost < 0) return formError(form, t("invalid")); const image = await readImage(form.querySelector("[name=image]")); if (image === false) return formError(form, t("invalidImage")); const item = { ...p, id: p.id || uid(), name, category: String(fd.get("category")), price, cost, description: String(fd.get("description") || "").trim(), available: fd.get("available") === "on", doughBalls: Math.max(0, Math.floor(Number(fd.get("doughBalls") || 0))), image: fd.get("removeImage") === "on" ? "" : image || p.image || "" }; if (!p.id) state.products.push(item); else Object.assign(state.products.find(x => x.id === p.id), item); safeSave(() => { render(); toast(p.id ? t("productModified") : t("productAdded")); }, "products"); });
     const form = document.getElementById("modal-form");
     const priceInput = form?.querySelector("[name=price]");
     const costInput = form?.querySelector("[name=cost]");
