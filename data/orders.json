@@ -1,5 +1,29 @@
 [
   {
+    "id": "5ae213f7-a32a-4638-baa3-7d33b30bcde4",
+    "date": "2026-12-21T17:35:43.657Z",
+    "items": [
+      {
+        "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78",
+        "name": "Pizza marini",
+        "price": 350,
+        "cost": 200,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 350,
+    "deliveryFee": 0,
+    "productProfit": 150,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 350,
+    "change": 0,
+    "ticketNumber": 23
+  },
+  {
     "id": "12716071-7d51-4366-bb35-8005ed0da3b1",
     "date": "2026-12-21T17:31:16.648Z",
     "items": [
