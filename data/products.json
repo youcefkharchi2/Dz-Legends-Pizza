@@ -121,17 +121,6 @@
     "id": "0c20b84f-a081-420d-aa5b-c2289b3f1870"
   },
   {
-    "cost": 20,
-    "available": true,
-    "description": "",
-    "doughBalls": 0,
-    "name": "water",
-    "category": "ساحرة الصوت",
-    "price": 30,
-    "image": "",
-    "id": "3c6b3482-f4da-4eb3-9c75-e4a49ff78f8c"
-  },
-  {
     "name": "Water",
     "category": "Limonade",
     "price": 30,
