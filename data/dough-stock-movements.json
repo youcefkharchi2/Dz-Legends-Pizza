@@ -6,5 +6,15 @@
     "quantity": 70,
     "before": 0,
     "after": 70
+  },
+  {
+    "id": "e4c30ecd-971e-475f-bef7-2a405de1edd9",
+    "date": "2026-12-21T17:23:25.406Z",
+    "type": "out",
+    "quantity": 2,
+    "requested": 2,
+    "before": 70,
+    "after": 68,
+    "orderId": "d260760e-0b8e-414e-88a8-52e8d6f6140b"
   }
 ]
