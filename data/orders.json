@@ -1,5 +1,37 @@
 [
   {
+    "id": "98b9cf2b-8343-4e8b-a14b-1a9fef65e11b",
+    "date": "2026-12-21T17:28:43.564Z",
+    "items": [
+      {
+        "id": "32732b05-2f26-4c22-b515-19db7fb1af48",
+        "name": "Pizza kofar",
+        "price": 400,
+        "cost": 170,
+        "profit": 230,
+        "qty": 1
+      },
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 2
+      }
+    ],
+    "total": 900,
+    "deliveryFee": 0,
+    "productProfit": 430,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 900,
+    "change": 0,
+    "ticketNumber": 20
+  },
+  {
     "id": "4fa0fcee-55fd-4df4-ba91-ee7024de3cf1",
     "date": "2026-12-21T17:25:11.888Z",
     "items": [
