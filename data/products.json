@@ -209,47 +209,58 @@
     "id": "a8fa8f90-32ac-49c1-8822-e6c160d407c3"
   },
   {
+    "cost": 20,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Souffle",
     "category": "Les sondwitch",
     "price": 60,
-    "cost": 20,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "53693f12-a66d-4bc3-b33d-db62b31f9900",
-    "doughBalls": 0
+    "id": "53693f12-a66d-4bc3-b33d-db62b31f9900"
   },
   {
+    "cost": 300,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Pizza pordure",
     "category": "Les sondwitch",
     "price": 500,
-    "cost": 300,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "72d98ff2-b3d9-4b84-b2f8-2e5847c8cad1",
-    "doughBalls": 0
+    "id": "72d98ff2-b3d9-4b84-b2f8-2e5847c8cad1"
   },
   {
+    "cost": 150,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Sondwitch viande",
     "category": "Les sondwitch",
     "price": 300,
-    "cost": 150,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "7431a1f0-f728-4b87-96af-4c1a56c20c35",
-    "doughBalls": 0
+    "id": "7431a1f0-f728-4b87-96af-4c1a56c20c35"
   },
   {
+    "cost": 300,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Sandwich viande doublé",
     "category": "Les sondwitch",
     "price": 450,
-    "cost": 300,
+    "image": "",
+    "id": "d4c382f3-ff72-49fe-a325-2eb51a58f987"
+  },
+  {
+    "name": "Fajitas",
+    "category": "Les sondwitch",
+    "price": 60,
+    "cost": 40,
     "description": "",
     "available": true,
     "image": "",
-    "id": "d4c382f3-ff72-49fe-a325-2eb51a58f987",
+    "id": "33985056-ca28-4b90-9bb1-3ced8dcb1633",
     "doughBalls": 0
   }
 ]
