@@ -1,5 +1,37 @@
 [
   {
+    "id": "2a7653ce-f104-4b90-acee-3dcd31f810a8",
+    "date": "2026-12-22T20:15:12.446Z",
+    "items": [
+      {
+        "id": "33985056-ca28-4b90-9bb1-3ced8dcb1633",
+        "name": "Fajitas",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 1
+      },
+      {
+        "id": "adf7a221-74d2-4277-a3c5-ddb49d22e0f0",
+        "name": "Pizza viande",
+        "price": 300,
+        "cost": 150,
+        "profit": 150,
+        "qty": 3
+      }
+    ],
+    "total": 960,
+    "deliveryFee": 0,
+    "productProfit": 470,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 960,
+    "change": 0,
+    "ticketNumber": 89
+  },
+  {
     "id": "840cd99d-cb3e-4ce1-919c-9bb0dff36e33",
     "date": "2026-12-22T19:29:09.284Z",
     "items": [
