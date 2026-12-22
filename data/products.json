@@ -196,5 +196,16 @@
     "image": "",
     "id": "aad25985-7f55-4a88-b145-49745a3bef0d",
     "doughBalls": 0
+  },
+  {
+    "name": "Hamoud canette",
+    "category": "Limonade",
+    "price": 80,
+    "cost": 60,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "a8fa8f90-32ac-49c1-8822-e6c160d407c3",
+    "doughBalls": 0
   }
 ]
