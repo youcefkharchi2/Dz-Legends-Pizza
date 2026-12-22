@@ -21,55 +21,8 @@
     "customerPhone": "",
     "received": 300,
     "change": 0,
-    "ticketNumber": 82
-  },
-  {
-    "id": "ff5f846a-5295-4157-8c65-5fbe25c324d9",
-    "date": "2026-12-22T18:08:03.100Z",
-    "items": [
-      {
-        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
-        "name": "Sondwitch marini",
-        "price": 250,
-        "cost": 150,
-        "profit": 100,
-        "qty": 2
-      }
-    ],
-    "total": 500,
-    "deliveryFee": 0,
-    "productProfit": 200,
-    "status": "نشط",
-    "payment": "نقداً",
-    "deliveryMethod": "تسليم في المتجر",
-    "customerPhone": "",
-    "received": 500,
-    "change": 0,
-    "ticketNumber": 81
-  },
-  {
-    "id": "876d6382-21fe-4de7-a7f4-2e1fbbeacae8",
-    "date": "2026-12-22T18:07:11.456Z",
-    "items": [
-      {
-        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
-        "name": "Sondwitch marini",
-        "price": 250,
-        "cost": 150,
-        "profit": 100,
-        "qty": 2
-      }
-    ],
-    "total": 500,
-    "deliveryFee": 0,
-    "productProfit": 200,
-    "status": "نشط",
-    "payment": "نقداً",
-    "deliveryMethod": "تسليم في المتجر",
-    "customerPhone": "",
-    "received": 500,
-    "change": 0,
-    "ticketNumber": 80
+    "ticketNumber": 82,
+    "doughStockApplied": true
   },
   {
     "id": "16ad6873-7525-479c-8a05-3fded4ac9fb7",
