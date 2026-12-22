@@ -21,9 +21,12 @@
     "customerPhone": "",
     "received": 250,
     "change": 0,
-    "ticketNumber": 55
+    "ticketNumber": 55,
+    "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "48a6f932-3d2e-4e0a-ae11-a77852208201",
     "date": "2026-12-22T15:15:59.066Z",
     "items": [
@@ -47,8 +50,6 @@
     "total": 430,
     "deliveryFee": 0,
     "productProfit": 170,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 430,
@@ -56,6 +57,8 @@
     "ticketNumber": 54
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "1e6da4bb-d549-4b9e-9105-6440ab885f4b",
     "date": "2026-12-22T15:13:47.852Z",
     "items": [
@@ -71,8 +74,6 @@
     "total": 300,
     "deliveryFee": 0,
     "productProfit": 150,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 300,
@@ -81,6 +82,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "c1602dd8-03a6-4d14-a228-4f720e9fba8d",
     "date": "2026-12-22T15:11:31.664Z",
     "items": [
@@ -96,8 +99,6 @@
     "total": 500,
     "deliveryFee": 0,
     "productProfit": 200,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 500,
@@ -105,6 +106,8 @@
     "ticketNumber": 52
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "13f6210c-3546-437d-9b50-c082c524ce2f",
     "date": "2026-12-22T14:55:57.244Z",
     "items": [
@@ -128,8 +131,6 @@
     "total": 1050,
     "deliveryFee": 0,
     "productProfit": 450,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 1050,
@@ -138,6 +139,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "4268826b-e5e4-44da-9f4d-163147d292ac",
     "date": "2026-12-22T14:51:58.017Z",
     "items": [
@@ -153,8 +156,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
