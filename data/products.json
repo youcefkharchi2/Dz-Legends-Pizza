@@ -218,5 +218,16 @@
     "image": "",
     "id": "53693f12-a66d-4bc3-b33d-db62b31f9900",
     "doughBalls": 0
+  },
+  {
+    "name": "Pizza pordure",
+    "category": "Les sondwitch",
+    "price": 500,
+    "cost": 300,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "72d98ff2-b3d9-4b84-b2f8-2e5847c8cad1",
+    "doughBalls": 0
   }
 ]
