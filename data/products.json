@@ -163,5 +163,16 @@
     "image": "",
     "id": "802ee937-ae04-46e9-ac91-9cccfb49fe1e",
     "doughBalls": 0
+  },
+  {
+    "name": "Selecto canette",
+    "category": "Les sondwitch",
+    "price": 80,
+    "cost": 60,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "29f3673e-3eb8-4d29-9fe4-6357d5d5ed43",
+    "doughBalls": 0
   }
 ]
