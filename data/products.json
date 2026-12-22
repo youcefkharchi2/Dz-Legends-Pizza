@@ -207,5 +207,16 @@
     "price": 80,
     "image": "",
     "id": "a8fa8f90-32ac-49c1-8822-e6c160d407c3"
+  },
+  {
+    "name": "Souffle",
+    "category": "Les sondwitch",
+    "price": 60,
+    "cost": 20,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "53693f12-a66d-4bc3-b33d-db62b31f9900",
+    "doughBalls": 0
   }
 ]
