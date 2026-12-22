@@ -1,5 +1,29 @@
 [
   {
+    "id": "2dd0673a-61cd-4c1d-81f5-a0a43041bb5d",
+    "date": "2026-12-22T12:10:41.632Z",
+    "items": [
+      {
+        "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78",
+        "name": "Pizza marini",
+        "price": 350,
+        "cost": 200,
+        "profit": 150,
+        "qty": 1
+      }
+    ],
+    "total": 450,
+    "deliveryFee": 100,
+    "productProfit": 150,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Livraison à l’extérieur",
+    "customerPhone": "0774957419",
+    "received": 450,
+    "change": 0,
+    "ticketNumber": 42
+  },
+  {
     "id": "c8b28cf7-2209-413f-9e94-3961a34cfcd5",
     "date": "2026-12-21T18:55:38.804Z",
     "items": [
