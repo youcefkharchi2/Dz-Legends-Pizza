@@ -103,7 +103,7 @@
     "available": true,
     "description": "",
     "doughBalls": 0,
-    "name": "Selecto",
+    "name": "Selecto 33ml",
     "category": "Limonade",
     "price": 60,
     "image": "",
@@ -154,58 +154,58 @@
     "id": "ebd675ca-99a0-45ae-9ba5-ad2ff870c82a"
   },
   {
+    "cost": 150,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Sandwich margaz",
     "category": "Les sondwitch",
     "price": 250,
-    "cost": 150,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "802ee937-ae04-46e9-ac91-9cccfb49fe1e",
-    "doughBalls": 0
+    "id": "802ee937-ae04-46e9-ac91-9cccfb49fe1e"
   },
   {
+    "cost": 60,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Selecto canette",
     "category": "Limonade",
     "price": 80,
-    "cost": 60,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "29f3673e-3eb8-4d29-9fe4-6357d5d5ed43",
-    "doughBalls": 0
+    "id": "29f3673e-3eb8-4d29-9fe4-6357d5d5ed43"
   },
   {
+    "cost": 45,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Selecto 33ml",
     "category": "Limonade",
     "price": 60,
-    "cost": 45,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "c23dda2a-6454-434a-a5ea-b34281a05185",
-    "doughBalls": 0
+    "id": "c23dda2a-6454-434a-a5ea-b34281a05185"
   },
   {
+    "cost": 60,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Slim canette",
     "category": "Limonade",
     "price": 80,
-    "cost": 60,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "aad25985-7f55-4a88-b145-49745a3bef0d",
-    "doughBalls": 0
+    "id": "aad25985-7f55-4a88-b145-49745a3bef0d"
   },
   {
+    "cost": 60,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Hamoud canette",
     "category": "Limonade",
     "price": 80,
-    "cost": 60,
-    "description": "",
-    "available": true,
     "image": "",
-    "id": "a8fa8f90-32ac-49c1-8822-e6c160d407c3",
-    "doughBalls": 0
+    "id": "a8fa8f90-32ac-49c1-8822-e6c160d407c3"
   }
 ]
