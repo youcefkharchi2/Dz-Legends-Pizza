@@ -143,14 +143,25 @@
     "id": "11f143a5-5bbf-40d3-83a3-3a6eb52e363a"
   },
   {
+    "cost": 200,
+    "available": true,
+    "description": "",
+    "doughBalls": 1,
     "name": "Pizza pordire viande",
     "category": "Les sondwitch",
     "price": 400,
-    "cost": 200,
+    "image": "",
+    "id": "ebd675ca-99a0-45ae-9ba5-ad2ff870c82a"
+  },
+  {
+    "name": "Sandwich margaz",
+    "category": "Les sondwitch",
+    "price": 250,
+    "cost": 150,
     "description": "",
     "available": true,
     "image": "",
-    "id": "ebd675ca-99a0-45ae-9ba5-ad2ff870c82a",
-    "doughBalls": 1
+    "id": "802ee937-ae04-46e9-ac91-9cccfb49fe1e",
+    "doughBalls": 0
   }
 ]
