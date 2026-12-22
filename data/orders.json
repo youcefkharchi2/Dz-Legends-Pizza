@@ -29,9 +29,12 @@
     "customerPhone": "",
     "received": 360,
     "change": 0,
-    "ticketNumber": 46
+    "ticketNumber": 46,
+    "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "e48d6db8-161d-42b7-a655-9b4ec41713fb",
     "date": "2026-12-22T12:59:58.309Z",
     "items": [
@@ -47,8 +50,6 @@
     "total": 400,
     "deliveryFee": 0,
     "productProfit": 230,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 400,
@@ -56,6 +57,8 @@
     "ticketNumber": 45
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "eb2d17d6-b2aa-4f0f-bc6e-74617141423c",
     "date": "2026-12-22T12:41:57.505Z",
     "items": [
@@ -71,8 +74,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -80,6 +81,8 @@
     "ticketNumber": 44
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "dd7e3f39-5b18-4b93-85f2-9d0f2dd59fa0",
     "date": "2026-12-22T12:11:42.717Z",
     "items": [
@@ -95,8 +98,6 @@
     "total": 450,
     "deliveryFee": 100,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0774957419",
     "received": 450,
@@ -104,6 +105,8 @@
     "ticketNumber": 43
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "2dd0673a-61cd-4c1d-81f5-a0a43041bb5d",
     "date": "2026-12-22T12:10:41.632Z",
     "items": [
@@ -119,8 +122,6 @@
     "total": 450,
     "deliveryFee": 100,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0774957419",
     "received": 450,
@@ -128,6 +129,8 @@
     "ticketNumber": 42
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "c8b28cf7-2209-413f-9e94-3961a34cfcd5",
     "date": "2026-12-21T18:55:38.804Z",
     "items": [
@@ -143,8 +146,6 @@
     "total": 300,
     "deliveryFee": 0,
     "productProfit": 150,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 300,
@@ -153,6 +154,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "1793b751-bff0-40c6-9b88-9db18333b797",
     "date": "2026-12-21T18:54:40.189Z",
     "items": [
@@ -168,8 +171,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
@@ -178,6 +179,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "b77a2ba4-dbf6-4664-919b-e72de4e36eec",
     "date": "2026-12-21T18:52:53.243Z",
     "items": [
@@ -193,8 +196,6 @@
     "total": 750,
     "deliveryFee": 0,
     "productProfit": 300,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 750,
@@ -203,6 +204,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "b38fcfa9-680a-4177-8485-3e76d2bd3f89",
     "date": "2026-12-21T18:51:32.373Z",
     "items": [
@@ -218,8 +221,6 @@
     "total": 700,
     "deliveryFee": 0,
     "productProfit": 300,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 700,
@@ -227,6 +228,8 @@
     "ticketNumber": 38
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "b1942040-0579-44c8-90fd-1d6cbbf60ae1",
     "date": "2026-12-21T18:46:43.310Z",
     "items": [
@@ -250,8 +253,6 @@
     "total": 580,
     "deliveryFee": 0,
     "productProfit": 240,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 580,
@@ -259,6 +260,8 @@
     "ticketNumber": 37
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "f09e826c-cef5-4733-b358-d4ad5473cc74",
     "date": "2026-12-21T18:43:37.161Z",
     "items": [
@@ -274,8 +277,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
@@ -283,6 +284,8 @@
     "ticketNumber": 36
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "d7863c67-8647-4020-aa5a-6728d745cdac",
     "date": "2026-12-21T18:41:05.992Z",
     "items": [
@@ -298,8 +301,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
@@ -307,6 +308,8 @@
     "ticketNumber": 35
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "9acd6b2a-c424-442d-9d45-5ff9298c0e13",
     "date": "2026-12-21T18:40:20.454Z",
     "items": [
@@ -322,8 +325,6 @@
     "total": 400,
     "deliveryFee": 50,
     "productProfit": 150,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم خارجاً",
     "customerPhone": "0790526453",
     "received": 400,
@@ -331,6 +332,8 @@
     "ticketNumber": 34
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "c9d05717-9f1b-458c-a58c-80d2fa3bf033",
     "date": "2026-12-21T18:38:38.746Z",
     "items": [
@@ -346,8 +349,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
@@ -355,6 +356,8 @@
     "ticketNumber": 33
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "7aa67607-159f-43a4-854d-da0a98a3d5c8",
     "date": "2026-12-21T18:37:03.601Z",
     "items": [
@@ -370,8 +373,6 @@
     "total": 500,
     "deliveryFee": 0,
     "productProfit": 200,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 500,
@@ -379,6 +380,8 @@
     "ticketNumber": 32
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "3a95c0bc-c759-414d-976f-64c48c4a0f1f",
     "date": "2026-12-21T18:35:54.248Z",
     "items": [
@@ -394,8 +397,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم في المتجر",
     "customerPhone": "",
     "received": 250,
@@ -403,6 +404,8 @@
     "ticketNumber": 31
   },
   {
+    "status": "نشط",
+    "payment": "نقداً",
     "id": "d8beb010-d2f6-44cd-8575-4aa55f56ddd3",
     "date": "2026-12-21T18:31:50.740Z",
     "items": [
@@ -426,8 +429,6 @@
     "total": 460,
     "deliveryFee": 100,
     "productProfit": 175,
-    "status": "نشط",
-    "payment": "نقداً",
     "deliveryMethod": "تسليم خارجاً",
     "customerPhone": "0773414859",
     "received": 460,
@@ -436,6 +437,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "f734492d-8677-47e9-b1de-9b96ca7923b4",
     "date": "2026-12-21T18:01:51.179Z",
     "items": [
@@ -451,8 +454,6 @@
     "total": 1000,
     "deliveryFee": 0,
     "productProfit": 400,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 1000,
@@ -460,6 +461,8 @@
     "ticketNumber": 29
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "df526b92-38bd-4ab2-8369-7cbcc20ec398",
     "date": "2026-12-21T17:57:17.589Z",
     "items": [
@@ -475,8 +478,6 @@
     "total": 750,
     "deliveryFee": 0,
     "productProfit": 300,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 750,
@@ -484,6 +485,8 @@
     "ticketNumber": 28
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "94bf1246-5ce5-4bb6-9a40-d633c28f54d4",
     "date": "2026-12-21T17:51:42.885Z",
     "items": [
@@ -507,8 +510,6 @@
     "total": 460,
     "deliveryFee": 100,
     "productProfit": 175,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0773414859",
     "received": 460,
@@ -517,6 +518,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "eed806a3-901a-4f0d-a3bb-07ee711c2dcb",
     "date": "2026-12-21T17:50:03.397Z",
     "items": [
@@ -540,8 +543,6 @@
     "total": 360,
     "deliveryFee": 0,
     "productProfit": 175,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 360,
@@ -550,6 +551,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "52446bed-7945-436f-b7aa-4ba927938e8e",
     "date": "2026-12-21T17:47:45.823Z",
     "items": [
@@ -565,8 +568,6 @@
     "total": 1600,
     "deliveryFee": 0,
     "productProfit": 800,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 1600,
@@ -575,6 +576,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "e519e65c-349e-422d-a9a9-65518b51f935",
     "date": "2026-12-21T17:38:08.868Z",
     "items": [
@@ -606,8 +609,6 @@
     "total": 950,
     "deliveryFee": 50,
     "productProfit": 400,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Livraison à l’extérieur",
     "customerPhone": "0563474142",
     "received": 1000,
@@ -616,6 +617,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "5ae213f7-a32a-4638-baa3-7d33b30bcde4",
     "date": "2026-12-21T17:35:43.657Z",
     "items": [
@@ -631,8 +634,6 @@
     "total": 350,
     "deliveryFee": 0,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 350,
@@ -640,6 +641,8 @@
     "ticketNumber": 23
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "12716071-7d51-4366-bb35-8005ed0da3b1",
     "date": "2026-12-21T17:31:16.648Z",
     "items": [
@@ -655,8 +658,6 @@
     "total": 300,
     "deliveryFee": 0,
     "productProfit": 150,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 300,
@@ -665,6 +666,8 @@
     "doughStockApplied": true
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "5ecb691b-5699-46aa-8c7c-1ea9a0ef5ab7",
     "date": "2026-12-21T17:30:33.357Z",
     "items": [
@@ -680,8 +683,6 @@
     "total": 250,
     "deliveryFee": 0,
     "productProfit": 100,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 250,
@@ -689,6 +690,8 @@
     "ticketNumber": 21
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "98b9cf2b-8343-4e8b-a14b-1a9fef65e11b",
     "date": "2026-12-21T17:28:43.564Z",
     "items": [
@@ -712,8 +715,6 @@
     "total": 900,
     "deliveryFee": 0,
     "productProfit": 430,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 900,
@@ -721,6 +722,8 @@
     "ticketNumber": 20
   },
   {
+    "status": "Actif",
+    "payment": "Espèces",
     "id": "4fa0fcee-55fd-4df4-ba91-ee7024de3cf1",
     "date": "2026-12-21T17:25:11.888Z",
     "items": [
@@ -736,8 +739,6 @@
     "total": 600,
     "deliveryFee": 0,
     "productProfit": 300,
-    "status": "Actif",
-    "payment": "Espèces",
     "deliveryMethod": "Retrait en magasin",
     "customerPhone": "",
     "received": 600,
