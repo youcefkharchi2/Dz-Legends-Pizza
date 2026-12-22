@@ -240,5 +240,16 @@
     "image": "",
     "id": "7431a1f0-f728-4b87-96af-4c1a56c20c35",
     "doughBalls": 0
+  },
+  {
+    "name": "Sandwich viande doublé",
+    "category": "Les sondwitch",
+    "price": 450,
+    "cost": 300,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "d4c382f3-ff72-49fe-a325-2eb51a58f987",
+    "doughBalls": 0
   }
 ]
