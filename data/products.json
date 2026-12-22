@@ -229,5 +229,16 @@
     "image": "",
     "id": "72d98ff2-b3d9-4b84-b2f8-2e5847c8cad1",
     "doughBalls": 0
+  },
+  {
+    "name": "Sondwitch viande",
+    "category": "Les sondwitch",
+    "price": 300,
+    "cost": 150,
+    "description": "",
+    "available": true,
+    "image": "",
+    "id": "7431a1f0-f728-4b87-96af-4c1a56c20c35",
+    "doughBalls": 0
   }
 ]
