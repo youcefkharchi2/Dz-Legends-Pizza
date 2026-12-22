@@ -82,7 +82,7 @@
     "description": "",
     "doughBalls": 0,
     "name": "Coca cola",
-    "category": "عصير الليمون",
+    "category": "Limonade",
     "price": 60,
     "image": "",
     "id": "8ae37199-3a6a-479e-ae4d-7fc60a3b918c"
@@ -93,7 +93,7 @@
     "description": "",
     "doughBalls": 0,
     "name": "Slim",
-    "category": "عصير الليمون",
+    "category": "Limonade",
     "price": 60,
     "image": "",
     "id": "789a82fe-237c-43ec-a555-6528e36dcfd4"
@@ -104,7 +104,7 @@
     "description": "",
     "doughBalls": 0,
     "name": "Selecto",
-    "category": "عصير الليمون",
+    "category": "Limonade",
     "price": 60,
     "image": "",
     "id": "93c32f15-4091-4df2-ba80-cf9b2c0a2ce5"
@@ -115,7 +115,7 @@
     "description": "",
     "doughBalls": 0,
     "name": "Ramy",
-    "category": "عصير الليمون",
+    "category": "Limonade",
     "price": 80,
     "image": "",
     "id": "0c20b84f-a081-420d-aa5b-c2289b3f1870"
