@@ -21,31 +21,8 @@
     "customerPhone": "",
     "received": 500,
     "change": 0,
-    "ticketNumber": 123
-  },
-  {
-    "id": "0429ff9b-fc9b-4dc0-81ea-976507643956",
-    "date": "2026-12-23T17:16:46.765Z",
-    "items": [
-      {
-        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
-        "name": "Pizza poli aché",
-        "price": 250,
-        "cost": 150,
-        "profit": 100,
-        "qty": 2
-      }
-    ],
-    "total": 500,
-    "deliveryFee": 0,
-    "productProfit": 200,
-    "status": "نشط",
-    "payment": "نقداً",
-    "deliveryMethod": "تسليم في المتجر",
-    "customerPhone": "",
-    "received": 500,
-    "change": 0,
-    "ticketNumber": 122
+    "ticketNumber": 123,
+    "doughStockApplied": true
   },
   {
     "id": "c2c89b86-d99f-4b17-9c84-e022f5f77f85",
@@ -69,7 +46,8 @@
     "customerPhone": "",
     "received": 500,
     "change": 0,
-    "ticketNumber": 121
+    "ticketNumber": 121,
+    "doughStockApplied": true
   },
   {
     "id": "b52c6606-8869-436b-9052-bd806c805997",
@@ -93,7 +71,8 @@
     "customerPhone": "",
     "received": 500,
     "change": 0,
-    "ticketNumber": 120
+    "ticketNumber": 120,
+    "doughStockApplied": true
   },
   {
     "id": "c6588c92-0e5e-4303-9eeb-c634a0a02b71",
