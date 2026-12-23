@@ -1,5 +1,29 @@
 [
   {
+    "id": "a8cbf9e9-d422-4979-a592-34665d507c02",
+    "date": "2026-12-23T19:20:57.305Z",
+    "items": [
+      {
+        "id": "c76f8bf1-4e45-4859-8c5d-34012acfef78",
+        "name": "Pizza marini",
+        "price": 350,
+        "cost": 200,
+        "profit": 150,
+        "qty": 4
+      }
+    ],
+    "total": 1400,
+    "deliveryFee": 0,
+    "productProfit": 600,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 1400,
+    "change": 0,
+    "ticketNumber": 142
+  },
+  {
     "id": "a3d3502a-8739-4a8b-8d80-9a0341a11cc2",
     "date": "2026-12-23T19:05:43.625Z",
     "items": [
