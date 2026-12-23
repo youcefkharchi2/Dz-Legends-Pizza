@@ -1,5 +1,37 @@
 [
   {
+    "id": "9bfd988f-cef2-4b50-b094-16bbb7ee3a00",
+    "date": "2026-12-23T16:10:35.069Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 4
+      },
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 1250,
+    "deliveryFee": 0,
+    "productProfit": 500,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 1250,
+    "change": 0,
+    "ticketNumber": 103
+  },
+  {
     "id": "961a0f2f-c413-4a21-9215-3749e5065717",
     "date": "2026-12-23T16:09:46.209Z",
     "items": [
