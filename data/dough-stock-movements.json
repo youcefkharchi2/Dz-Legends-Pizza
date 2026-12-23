@@ -444,5 +444,25 @@
     "before": 61,
     "after": 59,
     "orderId": "b52c6606-8869-436b-9052-bd806c805997"
+  },
+  {
+    "id": "5c3ff744-b3f6-4664-8ed9-438ec3339efe",
+    "date": "2026-12-23T17:16:23.407Z",
+    "type": "out",
+    "quantity": 2,
+    "requested": 2,
+    "before": 59,
+    "after": 57,
+    "orderId": "c2c89b86-d99f-4b17-9c84-e022f5f77f85"
+  },
+  {
+    "id": "77958c59-35fa-4bc4-bdcb-c674eb97af69",
+    "date": "2026-12-23T17:16:57.093Z",
+    "type": "out",
+    "quantity": 2,
+    "requested": 2,
+    "before": 57,
+    "after": 55,
+    "orderId": "b102cba5-a918-408d-8b28-44820a168713"
   }
 ]
