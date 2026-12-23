@@ -21,7 +21,8 @@
     "customerPhone": "",
     "received": 250,
     "change": 0,
-    "ticketNumber": 97
+    "ticketNumber": 97,
+    "doughStockApplied": true
   },
   {
     "id": "bd45b666-6065-49d7-992e-bb3d0263cc45",
