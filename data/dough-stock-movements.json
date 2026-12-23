@@ -434,5 +434,15 @@
     "before": 64,
     "after": 61,
     "orderId": "c6588c92-0e5e-4303-9eeb-c634a0a02b71"
+  },
+  {
+    "id": "28872a4c-6f92-42cd-892f-65ab789ac11a",
+    "date": "2026-12-23T17:16:00.977Z",
+    "type": "out",
+    "quantity": 2,
+    "requested": 2,
+    "before": 61,
+    "after": 59,
+    "orderId": "b52c6606-8869-436b-9052-bd806c805997"
   }
 ]
