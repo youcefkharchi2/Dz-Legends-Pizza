@@ -253,14 +253,25 @@
     "id": "d4c382f3-ff72-49fe-a325-2eb51a58f987"
   },
   {
+    "cost": 40,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Fajitas",
     "category": "Les sondwitch",
     "price": 60,
-    "cost": 40,
+    "image": "",
+    "id": "33985056-ca28-4b90-9bb1-3ced8dcb1633"
+  },
+  {
+    "name": "Pizza Margaz",
+    "category": "Pizza",
+    "price": 300,
+    "cost": 150,
     "description": "",
     "available": true,
     "image": "",
-    "id": "33985056-ca28-4b90-9bb1-3ced8dcb1633",
+    "id": "f42249c5-b1b1-425c-8161-4ee76a2338d8",
     "doughBalls": 0
   }
 ]
