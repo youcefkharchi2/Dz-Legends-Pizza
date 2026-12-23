@@ -286,14 +286,25 @@
     "id": "6a6dc127-28a2-40b6-b9ef-71234aab59f4"
   },
   {
+    "cost": 170,
+    "available": true,
+    "description": "",
+    "doughBalls": 0,
     "name": "Sondwitch mqrgaz",
     "category": "Les sondwitch",
     "price": 300,
-    "cost": 170,
+    "image": "",
+    "id": "60e0f5be-aa4b-475a-ab20-a405f1dfae81"
+  },
+  {
+    "name": "Pizza poli aché+marini",
+    "category": "Les sondwitch",
+    "price": 500,
+    "cost": 300,
     "description": "",
     "available": true,
     "image": "",
-    "id": "60e0f5be-aa4b-475a-ab20-a405f1dfae81",
-    "doughBalls": 0
+    "id": "1df74560-b7ff-4724-994d-2d685fe350ec",
+    "doughBalls": 1
   }
 ]
