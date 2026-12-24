@@ -1,5 +1,29 @@
 [
   {
+    "id": "3d279412-ccaa-4e02-bef4-6528d8a64e36",
+    "date": "2026-12-24T15:03:58.659Z",
+    "items": [
+      {
+        "id": "33985056-ca28-4b90-9bb1-3ced8dcb1633",
+        "name": "Fajitas",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 2
+      }
+    ],
+    "total": 120,
+    "deliveryFee": 0,
+    "productProfit": 40,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 120,
+    "change": 0,
+    "ticketNumber": 163
+  },
+  {
     "id": "46520a72-e7a6-42e4-a6ec-38bb48368a5c",
     "date": "2026-12-24T14:52:22.762Z",
     "items": [
