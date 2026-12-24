@@ -1,5 +1,29 @@
 [
   {
+    "id": "8e00ada0-25f6-4147-bf8d-5ef41f18723e",
+    "date": "2026-12-24T17:44:18.402Z",
+    "items": [
+      {
+        "id": "d5bb5f9a-d261-4cf8-810f-af828e17c13a",
+        "name": "Pizza poli aché",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      }
+    ],
+    "total": 250,
+    "deliveryFee": 0,
+    "productProfit": 100,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 250,
+    "change": 0,
+    "ticketNumber": 182
+  },
+  {
     "id": "e14ddcb3-8030-4f01-a69e-aedf8c8a4bda",
     "date": "2026-12-24T17:43:38.473Z",
     "items": [
