@@ -1,5 +1,37 @@
 [
   {
+    "id": "e2277d63-3408-4e52-97cf-cc6eb5280be7",
+    "date": "2026-12-24T12:01:32.870Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      },
+      {
+        "id": "8ae37199-3a6a-479e-ae4d-7fc60a3b918c",
+        "name": "Coca cola",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 1
+      }
+    ],
+    "total": 310,
+    "deliveryFee": 0,
+    "productProfit": 120,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 310,
+    "change": 0,
+    "ticketNumber": 147
+  },
+  {
     "id": "21932434-d40c-48e4-871f-4bba7c8c6740",
     "date": "2026-12-24T12:00:31.351Z",
     "items": [
