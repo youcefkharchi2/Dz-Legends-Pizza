@@ -1,5 +1,37 @@
 [
   {
+    "id": "9dbb6ae4-d8e4-4634-982e-68933d6b38df",
+    "date": "2026-12-24T17:06:35.657Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 1
+      },
+      {
+        "id": "0c20b84f-a081-420d-aa5b-c2289b3f1870",
+        "name": "Ramy 33ml",
+        "price": 80,
+        "cost": 40,
+        "profit": 40,
+        "qty": 1
+      }
+    ],
+    "total": 330,
+    "deliveryFee": 0,
+    "productProfit": 140,
+    "status": "نشط",
+    "payment": "نقداً",
+    "deliveryMethod": "تسليم في المتجر",
+    "customerPhone": "",
+    "received": 330,
+    "change": 0,
+    "ticketNumber": 170
+  },
+  {
     "id": "5e611b1f-f4a7-4705-a409-97b4b6f08050",
     "date": "2026-12-24T16:50:51.273Z",
     "items": [
