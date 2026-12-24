@@ -1,5 +1,29 @@
 [
   {
+    "id": "21932434-d40c-48e4-871f-4bba7c8c6740",
+    "date": "2026-12-24T12:00:31.351Z",
+    "items": [
+      {
+        "id": "8ae37199-3a6a-479e-ae4d-7fc60a3b918c",
+        "name": "Coca cola",
+        "price": 60,
+        "cost": 40,
+        "profit": 20,
+        "qty": 3
+      }
+    ],
+    "total": 180,
+    "deliveryFee": 0,
+    "productProfit": 60,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 180,
+    "change": 0,
+    "ticketNumber": 146
+  },
+  {
     "id": "e73375ca-04de-4c16-b73d-e55087bc52fc",
     "date": "2026-12-24T11:59:38.137Z",
     "items": [
