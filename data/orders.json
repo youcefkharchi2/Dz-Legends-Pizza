@@ -1,5 +1,29 @@
 [
   {
+    "id": "e14ddcb3-8030-4f01-a69e-aedf8c8a4bda",
+    "date": "2026-12-24T17:43:38.473Z",
+    "items": [
+      {
+        "id": "a98ebd39-0fa7-4010-849f-6e82f57e6fba",
+        "name": "Sondwitch marini",
+        "price": 250,
+        "cost": 150,
+        "profit": 100,
+        "qty": 2
+      }
+    ],
+    "total": 500,
+    "deliveryFee": 0,
+    "productProfit": 200,
+    "status": "Actif",
+    "payment": "Espèces",
+    "deliveryMethod": "Retrait en magasin",
+    "customerPhone": "",
+    "received": 500,
+    "change": 0,
+    "ticketNumber": 181
+  },
+  {
     "id": "2e548ed4-9004-4c20-9614-6637ed9f100e",
     "date": "2026-12-24T17:37:50.525Z",
     "items": [
